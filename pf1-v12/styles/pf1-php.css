@@ -1,0 +1,140 @@
+/* Keep the original compact roll/type columns. In critical attacks each
+   side has half the card, so give the longest word a little more room. */
+.chat-attack td.roll.damage:has(> .pf1-php-label) {
+  width: 40%;
+  vertical-align: middle;
+}
+
+.chat-attack td.roll.damage:has(> .pf1-php-label) + td {
+  width: 60%;
+}
+
+.chat-attack table:has(th[data-damage-type="critical"]):has(.pf1-php-label) {
+  /* Melding leaves two colspan=2 cells. Without Little Helper's separate
+     card restyle the longer critical heading otherwise takes more space. */
+  &:has(.pf1-php-pair) {
+    table-layout: fixed;
+  }
+
+  & td.roll.damage:has(> .pf1-php-label) {
+    width: 24%;
+  }
+
+  & td.roll.damage:not(.lil-melded-type) + td {
+    width: 26%;
+    padding-inline: 1px;
+  }
+
+  & .damage-type-visual {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+  }
+
+  & .damage-type-visual .damage-type {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  & .pf1-php-button {
+    padding-inline: 1px;
+  }
+
+  /* Leave space for a damage icon beside its name at sidebar width. */
+  & .pf1-php-label {
+    inline-size: 5em;
+  }
+
+  & .pf1-php-pair .pf1-php-label {
+    inline-size: 5.75em;
+  }
+}
+
+.chat-attack .pf1-php-label {
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: 8.25em;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.chat-attack .pf1-php-label .pf1-php-button {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1px 3px;
+  text-align: center;
+  line-height: 1.1;
+  white-space: normal;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  background: var(--content-link-background);
+  color: var(--content-link-text-color);
+  border: 1px solid var(--content-link-border-color);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.chat-attack .pf1-php-button.pf1-php-graded {
+  background: #e7e8e7;
+  color: black;
+  border-color: #6e91b3;
+}
+
+.chat-attack .pf1-php-pair .pf1-php-label {
+  font-size: var(--font-size-11);
+}
+
+.chat-attack .pf1-php-pair .pf1-php-button {
+  background: #f2f3f2;
+  border-radius: 1em;
+  font-weight: bold;
+}
+
+.chat-attack .pf1-php-label .pf1-php-button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+.chat-attack .pf1-php-label .pf1-php-graded:is(:hover, :focus-visible),
+.chat-attack .pf1-php-label:has(:popover-open) .pf1-php-graded {
+  background: #c9e4e6;
+  border-color: #427ade;
+}
+
+/* Little Helper merges each roll and its type into a single table cell.
+   Leave its separator in place and wrap text inside the two parts. */
+.chat-attack .pf1-php-pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chat-attack .pf1-php-pair .damage-type-visual {
+  flex: 0 0 auto;
+  max-inline-size: 54%;
+}
+
+/* Only the open tooltip needs Foundry's inline-roll styles. */
+.chat-attack .pf1-php-tooltip.inline-roll {
+  display: contents;
+}
+
+.chat-attack .pf1-php-tooltip .pf1-php-details {
+  position: fixed;
+  inset: auto;
+  position-area: bottom span-all;
+  justify-self: anchor-center;
+  position-try-fallbacks: flip-block;
+  margin-block: 3px;
+  max-inline-size: calc(100vw - 8px);
+  font-size: var(--font-size-12);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chat-attack .pf1-php-details .part-total {
+  white-space: nowrap;
+}

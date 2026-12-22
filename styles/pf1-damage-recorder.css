@@ -1,0 +1,120 @@
+.pf1-damage-recorder-config {
+  margin-top: 0;
+}
+
+.pf1-damage-recorder-config .pf1-dr-direction-section {
+  margin-top: 0.5rem;
+}
+
+.pf1-damage-recorder-config .pf1-dr-direction-section + .pf1-dr-direction-section {
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.pf1-damage-recorder-config .pf1-dr-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: 0 0.35rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pf1-damage-recorder-config .pf1-dr-reset {
+  flex: 0 0 auto;
+  width: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0;
+}
+
+.pf1-damage-recorder-config .pf1-dr-reset-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+}
+
+.pf1-damage-recorder-config .pf1-dr-reset-options label.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.pf1-damage-recorder-config .pf1-dr-hidden {
+  display: none;
+}
+
+.pf1-damage-recorder-config select,
+.pf1-damage-recorder-config input[type="text"],
+.pf1-damage-recorder-config textarea {
+  min-width: 0;
+  width: 100%;
+}
+
+.pf1-damage-recorder-config textarea {
+  min-height: 3.75rem;
+  resize: vertical;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-picker {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-list {
+  display: grid;
+  gap: 0.2rem;
+  min-height: 1.8rem;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-empty,
+.pf1-damage-recorder-config .pf1-dr-source-row {
+  min-width: 0;
+  padding: 0.2rem 0.25rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-empty {
+  opacity: 0.75;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-row,
+.pf1-damage-recorder-config .pf1-dr-source-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.75rem;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-text {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-uuid {
+  overflow: hidden;
+  opacity: 0.75;
+  font-size: 0.85em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf1-damage-recorder-config .pf1-dr-source-add-button,
+.pf1-damage-recorder-config .pf1-dr-source-remove {
+  width: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0;
+}

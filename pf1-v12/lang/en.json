@@ -1,0 +1,264 @@
+{
+  "PF1PHP": {
+    "HpType": {
+      "max": "Maximum Hit Points",
+      "value": "Current Hit Points",
+      "offset": "Missing Hit Points",
+      "temp": "Temporary Hit Points",
+      "nonlethal": "Nonlethal Damage",
+      "missing": "Missing Hit Points"
+    },
+    "Settings": {
+      "DebugLogging": {
+        "Name": "Enable debug logging",
+        "Hint": "Logs startup messages and damage or healing timings in the console, including the actor update and Damage Recorder."
+      }
+    },
+    "LabelSuffix": "(resolved on apply)",
+    "ChatLabel": "% of {hpType}"
+  },
+  "PF1DamageSuite": {
+    "Actions": {
+      "Configure": "Configure",
+      "Cancel": "Cancel",
+      "Confirm": "OK"
+    },
+    "Section": {
+      "Title": "Damage Suite",
+      "Empty": "Click here to configure damage automation"
+    },
+    "Errors": {
+      "UpdateFailed": "PF1 Damage Suite could not update this item."
+    }
+  },
+  "PF1PHM": {
+    "ApplyDamage": {
+      "AttackerIncrease": "Attacker Increase",
+      "AttackerDecrease": "Attacker Decrease",
+      "DefenderIncrease": "Defender Increase",
+      "DefenderDecrease": "Defender Decrease"
+    },
+    "Section": {
+      "Title": "Percentage Health Modifiers",
+      "ItemSpecificTitle": "Item Specific Modifiers",
+      "BuffHint": "These PF1 formulas return percentage points while this buff is active. Positive results increase the amount; negative results decrease it. Damage modifiers apply after defenses in item, outgoing, then incoming order. Healing and temporary HP modifiers follow the same order when a source is available. Outgoing modifiers only apply to buffs if the source of the item is configured to the actor with the outgoing modifier (including yourself).",
+      "ItemHint": "These PF1 formulas return percentage points. Actor-wide modifiers require buffs to be active and equipped items to be equipped; item-specific modifiers apply whenever this item causes the effect. Positive results increase the amount; negative results decrease it. Damage modifiers apply after defenses in item, outgoing, then incoming order. Healing and temporary HP modifiers follow the same order when a source is available. Outgoing modifiers only apply to buffs if the source of the item is configured to the actor with the outgoing modifier (including yourself)."
+    },
+    "Fields": {
+      "Damage": {
+        "Label": "Incoming Damage"
+      },
+      "Healing": {
+        "Label": "Incoming Healing"
+      },
+      "TemporaryHp": {
+        "Label": "Incoming Temporary Hit Points"
+      },
+      "OutgoingDamage": {
+        "Label": "Outgoing Damage"
+      },
+      "OutgoingHealing": {
+        "Label": "Outgoing Healing"
+      },
+      "OutgoingTemporaryHp": {
+        "Label": "Outgoing Temporary Hit Points"
+      },
+      "ItemDamage": {
+        "Label": "Item Specific Damage"
+      },
+      "ItemHealing": {
+        "Label": "Item Specific Healing"
+      },
+      "ItemTemporaryHp": {
+        "Label": "Item Specific Temporary Hit Points"
+      }
+    },
+    "RollBonuses": {
+      "Label": "Damage Percentage",
+      "Tooltip": "Modify the damage (or healing) of the targeted action by a percentage.",
+      "DamageLabel": "Damage Percent",
+      "HealingLabel": "Healing Percent",
+      "DamageHint": "Damage",
+      "HealingHint": "Healing"
+    },
+    "ItemHint": {
+      "Formula": "{label}: {formula}%"
+    },
+    "Picker": {
+      "Configure": "Configure percentage health modifiers",
+      "Empty": "Click here to configure percentage modifiers",
+      "ActorModifiers": "Actor Modifiers",
+      "ItemModifiers": "Item Modifiers"
+    },
+    "Errors": {
+      "UpdateFailed": "PF1 Percentage Health Modifiers could not update this item."
+    }
+  },
+  "PF1DamageRecorder": {
+    "Section": {
+      "Title": "Damage Recorder",
+      "Incoming": "Incoming Damage",
+      "Outgoing": "Outgoing Damage"
+    },
+    "Fields": {
+      "Enabled": "Record Damage",
+      "EnabledIncoming": "Record Incoming Damage",
+      "EnabledOutgoing": "Record Outgoing Damage",
+      "Current": "Recorded Damage",
+      "CurrentIncoming": "Recorded Incoming Damage",
+      "CurrentOutgoing": "Recorded Outgoing Damage",
+      "Reset": "Reset Conditions",
+      "ResetIncoming": "Incoming Reset Conditions",
+      "ResetOutgoing": "Outgoing Reset Conditions",
+      "Action": "Reset Action",
+      "ActionIncoming": "Incoming Reset Action",
+      "ActionOutgoing": "Outgoing Reset Action",
+      "AllowedSources": "Allowed Damage Sources",
+      "AllowedTargets": "Allowed Damage Targets",
+      "AllowedRecordingTargets": "Allowed Recording Targets"
+    },
+    "Actions": {
+      "ResetNow": "Reset recorded damage",
+      "AddSource": "Add source actor",
+      "RemoveSource": "Remove source actor",
+      "AddRecordingTarget": "Add recording target",
+      "RemoveRecordingTarget": "Remove recording target"
+    },
+    "ResetModes": {
+      "Never": "Never",
+      "TurnStart": "Turn Start",
+      "TurnEnd": "Turn End",
+      "AfterDot": "After DoT",
+      "Rest": "Rest",
+      "Action": "Matching Action Use"
+    },
+    "Placeholders": {
+      "Action": "Action UUID or tag",
+      "AllowedSources": "Actor UUID",
+      "AllowedTargets": "Actor UUID",
+      "AllowedRecordingTargets": "Item or action UUID",
+      "AnySource": "Any damage source",
+      "AnyTarget": "Any damage target",
+      "AnyRecordingTarget": "Any item or action",
+      "SelfRecordingTarget": "Self (this item)"
+    },
+    "Tooltips": {
+      "Current": "@damage.record.<item tag>",
+      "CurrentIncoming": "@damage.record.<item tag>",
+      "CurrentOutgoing": "@damage.record.outgoing.<item tag>",
+      "Action": "Reset after this actor uses a matching PF1 action UUID or action tag.",
+      "AllowedSources": "When populated, only damage from these source actors, their items, their actions, or PF1 Source Link actors is recorded. Drag an actor, item, or source-linked item here to add it.",
+      "AllowedTargets": "When populated, only outgoing damage dealt to these target actors is recorded. Drag an actor or item here to add its actor.",
+      "AllowedRecordingTargets": "When populated, only outgoing damage caused by these items or actions on this actor is recorded. Drag an item or action here, or choose one from the actor's list."
+    },
+    "ItemHint": {
+      "RollData": "Roll data",
+      "Resets": "Resets"
+    },
+    "Picker": {
+      "Configure": "Configure damage recorders",
+      "Empty": "Click here to configure damage recording",
+      "Recorders": "Recorders"
+    },
+    "Errors": {
+      "UpdateFailed": "PF1 Damage Recorder could not update this item."
+    }
+  },
+  "HealthOverTime": {
+    "Item": {
+      "Label": "Health Over Time",
+      "RegenFormula": {
+        "Label": "Regeneration formula",
+        "Placeholder": "e.g. 2d6"
+      },
+      "DotFormula": {
+        "Label": "Damage over Time formula",
+        "Placeholder": "e.g. 1d6"
+      },
+      "DotTypes": {
+        "Label": "Damage type",
+        "Select": "Select damage types",
+        "None": "Undefined"
+      },
+      "BleedFormula": {
+        "Label": "Bleed formula",
+        "Placeholder": "e.g. 2d6"
+      },
+      "BleedTypes": {
+        "Label": "Damage types",
+        "Select": "Select damage types",
+        "None": "Undefined"
+      },
+      "FastHealFormula": {
+        "Label": "Fast Healing formula",
+        "Placeholder": "e.g. 2d6"
+      }
+    },
+    "Picker": {
+      "Configure": "Configure health-over-time effects",
+      "Empty": "Click here to configure health-over-time effects",
+      "Effects": "Effects"
+    },
+    "ItemHint": {
+      "Dot": "DoT",
+      "DotHint": "DoT: {formula}{types}",
+      "Bleed": "Bleed",
+      "BleedHint": "Bleed: {formula}{types}",
+      "Regen": "Regen",
+      "RegenHint": "Regenerate: {formula}",
+      "FastHeal": "FastHeal",
+      "FastHealHint": "Fast Healing: {formula}"
+    },
+    "Defeated": "Defeated",
+    "Bleeding": "Bleeding!",
+    "HPChange": "[{old} to {new}]",
+    "Card": "regenerates",
+    "CardNeutral": "heals",
+    "BadCard": "bleeds",
+    "BledOut": "has bled out.",
+    "Round": "Round {round}",
+    "Config": {
+      "IgnorePatternTitle": "Ignore Pattern Configuration",
+      "IgnorePatternButton": "Open Ignore Pattern Configuration",
+      "IgnorePatternHint": "Ignore regeneration and fast healing abilities (on actor) that match these regular expressions.",
+      "DelPattern": "Remove Pattern",
+      "ResetFinalize": "Save changes to finalize reset.",
+      "ChatCardLabel": "Chat card",
+      "ChatCardHint": "Print a card about applied health restoration.",
+      "ChatCardStyleLabel": "Card Style",
+      "ChatCardStyleHint": "Style of display for health changes.",
+      "ChatCardStyleFull": "±Delta [Old => New]",
+      "ChatCardStyleDelta": "±Delta",
+      "ChatCardStyleExplicit": "Old => New",
+      "TransparencyLabel": "Transparency",
+      "TransparencyHint": "Show the chat card publicly. Otherwise whispered to appropriate players.",
+      "AutoBleedLabel": "Auto-bleed (when dying)",
+      "AutoBleedHint": "Automatically apply 1 bleed damage when dying.",
+      "AutoStabilizeLabel": "Auto-stabilize",
+      "AutoStabilizeHint": "Automatically roll stabilization check when dying.",
+      "StabilizeCardLabel": "Stabilization card",
+      "StabilizeCardHint": "Print a card about character stabilization attempt.",
+      "AutoDefeatLabel": "Auto-defeat",
+      "AutoDefeatHint": "Marks combatants defeated when they bleed out.",
+      "EquipmentLabel": "Include equipment",
+      "EquipmentHint": "Check equipment for bleed/regen markers.",
+      "DebugLabel": "Debug",
+      "DebugHint": "Adds additional console output to help track issues."
+    },
+    "Stabilization": {
+      "Check": "Stabilization Check",
+      "VS": "vs DC",
+      "Success": "✔ Success!",
+      "Failure": "🩸 Failure..."
+    },
+    "Bleed": {
+      "Auto": "Automatic bleed",
+      "Ongoing": "Bleeding!",
+      "Stopped": "Stopped bleeding"
+    },
+    "Missing": {
+      "TempHPAbbr": "THP",
+      "NonlethalAbbr": "NL"
+    }
+  }
+}

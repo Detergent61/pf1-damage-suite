@@ -1,0 +1,15 @@
+await import("./manifest.test.mjs");
+await import("./php/terms.test.mjs");
+await import("./damage-suite-item-sheet.test.mjs");
+await import("./item-hints.test.mjs");
+await import("./phm/modifiers.test.mjs");
+await import("./phm/roll-bonuses-integration.test.mjs");
+await import("./phm/healing-conditions.test.mjs");
+await import("./phm/item-sheet.test.mjs");
+await import("./damage-recorder/run.mjs");
+await import("./health-over-time/combat-filter.test.mjs");
+await import("./health-over-time/source-link-integration.test.mjs");
+await import("./health-over-time/regen-data.test.mjs");
+await import("./health-over-time/item-config-ui.test.mjs");
+await import("./health-over-time/sanity-check.test.mjs");
+console.log("All PF1 v12 unit tests passed.");

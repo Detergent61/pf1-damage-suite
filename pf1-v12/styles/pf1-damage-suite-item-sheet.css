@@ -1,0 +1,121 @@
+.pf1.item .pf1-damage-suite-config {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-bottom: 0.75rem;
+}
+
+.pf1.item .pf1-ds-sheet-header {
+  display: block;
+}
+
+.pf1.item .pf1-ds-sheet-header .pf1-ds-settings-button {
+  float: right;
+  float: inline-end;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: inherit;
+}
+
+.pf1.item .pf1-ds-sheet-header .pf1-ds-settings-button:hover,
+.pf1.item .pf1-ds-config-trigger a:hover {
+  text-shadow: 0 0 8px var(--pf1-red, #7a1f1f);
+}
+
+.pf1.item .pf1-ds-config-trigger {
+  margin: 0;
+}
+
+.pf1.item .pf1-ds-config-trigger label {
+  flex: 1;
+}
+
+.pf1.item .pf1-ds-feature-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pf1.item .pf1-ds-feature-section {
+  min-width: 0;
+}
+
+.pf1.item .pf1-ds-feature-section + .pf1-ds-feature-section {
+  padding-top: 0.25rem;
+}
+
+.pf1.item .pf1-damage-suite-config .pf1-ds-feature-header {
+  margin: 0.25rem 0 0.35rem;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.pf1-damage-suite-picker-app .window-content {
+  padding: 0;
+}
+
+.pf1-damage-suite-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-search input {
+  width: min(16rem, 70%);
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-group h2 {
+  margin: 0 0 0.35rem;
+  padding: 0.2rem;
+  background: var(--color-bg-option, rgb(128 128 128 / 18%));
+  font-size: var(--font-size-16, 16px);
+  text-align: center;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-options {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 0.5rem 0.5rem;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-option input {
+  flex: 0 0 auto;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-option.un-searched {
+  display: none;
+}
+
+.pf1-damage-suite-picker .pf1-ds-picker-option.searched span {
+  font-weight: 700;
+}

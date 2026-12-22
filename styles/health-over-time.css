@@ -1,0 +1,265 @@
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen label:first-child {
+	flex: 1;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen input {
+	flex: 2;
+	border: 1px solid #777;
+	background-color: rgba(0, 0, 0, 0.05);
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group {
+	align-items: center;
+	gap: 0;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-config {
+	--dot-extension-left: 0px;
+	display: flex;
+	flex: 2 1 0;
+	align-items: center;
+	gap: 0;
+	min-width: 0;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-input {
+	flex: 1 1 auto;
+	width: 100%;
+	margin-left: 0;
+	min-width: 0;
+	height: var(--form-field-height, 28px);
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-config:has(.lil-resolved-formula) .dot-input {
+	width: calc(100% + var(--dot-extension-left));
+	margin-left: calc(-1 * var(--dot-extension-left));
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .lil-resolved-formula {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button.damage-type-visual {
+	display: inline-flex;
+	width: 110px;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-width: 110px;
+	max-width: 110px;
+	height: var(--form-field-height, 28px);
+	padding: 0 0.3rem;
+	margin: 0 0 0 1px;
+	border: 1px solid var(--pf1-tan, #7a7971);
+	border-radius: 4px;
+	background: var(--pf1-bg-dark-0, rgba(0, 0, 0, 0.05));
+	line-height: var(--form-field-height, 28px);
+	vertical-align: middle;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button.damage-type-visual:hover:not(:disabled) {
+	cursor: pointer;
+	box-shadow: 0 0 8px var(--pf1-red, red);
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button .damage-type {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button .damage-type.multi-type {
+	gap: 0.15rem;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button .pf-icon,
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button .icon-pf {
+	font-size: var(--font-size-16);
+	text-shadow: 0 0 1px black;
+	color: var(--damage-color, currentColor);
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button img.pf-icon {
+	width: 16px;
+	height: 16px;
+	border: none;
+	object-fit: contain;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button .dot-type-label {
+	display: inline-block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button.empty .dot-type-label {
+	opacity: 0.75;
+}
+
+.sheet.item .tab[data-tab=advanced] .koboldworks-pf1-regen .dot-group .dot-types-button:disabled {
+	opacity: 0.65;
+}
+
+.chat-message.koboldworks.health-over-time {
+	--bg-gradient-start: #e4ffc4;
+	--bg-gradient-end: #fdffdc;
+	background: linear-gradient(
+		160deg,
+		var(--bg-gradient-start),
+		var(--bg-gradient-main) 20%,
+		var(--bg-gradient-main-alt, var(--bg-gradient-main)) 50%,
+		var(--bg-gradient-end) 90%
+	);
+	font-size: var(--font-size-11);
+	padding: 2px;
+}
+
+.chat-message.koboldworks.health-over-time.stabilization {
+	border-color: #368a87;
+	--bg-gradient-main: #cbffae;
+}
+
+.chat-message.koboldworks.health-over-time.stabilization.whisper {
+	border-color: #69ab75;
+	--bg-gradient-main: #dfffcd;
+}
+
+.chat-message.koboldworks.health-over-time.regeneration {
+	border-color: #47775d;
+	--bg-gradient-main: #c9e971;
+	--bg-gradient-main-alt: #bde37b;
+	--bg-gradient-end: #a2e59d;
+}
+
+.chat-message.koboldworks.health-over-time.regeneration.whisper {
+	border-color: #8fb8a1;
+	background-color: #c2d68e;
+	--bg-gradient-start: #b9c598;
+	--bg-gradient-main: #c4d39c;
+	--bg-gradient-main-alt: #bcd78f;
+	--bg-gradient-end: #dbe59d;
+	color: var(--color-text-subtle, var(--color-text-dark-3, darkolivegreen));
+}
+
+.chat-message.koboldworks.health-over-time.bleedout {
+	background: inherit;
+	background-color: #ff5d5d;
+	border-color: #ffba71;
+}
+
+.chat-message.koboldworks.health-over-time.bleedout.whisper {
+	background-color: #cc8787;
+	border-color: #ffca85;
+}
+
+.chat-message.koboldworks.health-over-time h1,
+.chat-message.koboldworks.health-over-time h2,
+.chat-message.koboldworks.health-over-time h3,
+.chat-message.koboldworks.health-over-time h4 {
+	margin: 0;
+	font-size: var(--font-size-13);
+}
+
+.chat-message.koboldworks.health-over-time .vs-dc {
+	margin: 0 0.3rem;
+}
+
+.chat-message.koboldworks.health-over-time .subject,
+.chat-message.koboldworks.health-over-time .deltas {
+	flex: unset;
+	display: inline;
+}
+
+.chat-message.koboldworks.health-over-time .subject .health,
+.chat-message.koboldworks.health-over-time .deltas .health {
+	text-align: center;
+}
+
+.chat-message.koboldworks.health-over-time .delta + .nowandthen::before {
+	content: "[";
+}
+
+.chat-message.koboldworks.health-over-time .delta + .nowandthen::after {
+	content: "]";
+}
+
+.chat-message.koboldworks.health-over-time .stabilization {
+	text-align: center;
+	gap: 0.5rem;
+	display: flex;
+	flex-flow: column;
+}
+
+.chat-message.koboldworks.health-over-time header {
+	justify-content: space-between;
+}
+
+.chat-message.koboldworks.health-over-time header .message-metadata {
+	flex: 0;
+}
+
+.chat-message.koboldworks.health-over-time .state-message {
+	border: unset;
+}
+
+.chat-message.koboldworks.health-over-time .roll-vs-dc {
+	display: flex;
+	align-items: center;
+	align-self: center;
+	gap: 0.2rem;
+}
+
+form.application.pf1-regen-config .window-content {
+	display: flex;
+	flex-flow: column nowrap;
+	gap: 0.2rem;
+}
+
+form.application.pf1-regen-config .window-content ul {
+	list-style: none;
+	display: flex;
+	flex-flow: column nowrap;
+	gap: 0.2rem;
+	margin: 0;
+	padding: 0;
+}
+
+form.application.pf1-regen-config .window-content ul li {
+	display: flex;
+	flex-flow: row nowrap;
+	flex: 0;
+	align-items: center;
+}
+
+form.application.pf1-regen-config .window-content ul li input {
+	flex: 1;
+}
+
+form.application.pf1-regen-config .window-content ul li .remove-pattern {
+	flex: 0 2rem;
+	display: inline-flex;
+	justify-content: center;
+}
+
+form.application.pf1-regen-config .window-content .add-pattern {
+	font-size: var(--font-size-13);
+}
+
+form.application.pf1-regen-config .window-content footer {
+	display: flex;
+	flex-flow: row nowrap;
+	gap: 0.5rem;
+}
+
+form.application.pf1-regen-config .window-content footer > button {
+	flex: 1;
+}
+
+/*# sourceMappingURL=health-over-time.css.map */

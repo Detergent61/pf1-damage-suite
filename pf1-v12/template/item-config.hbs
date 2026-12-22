@@ -1,0 +1,36 @@
+<div class='pf1-ds-feature-section koboldworks-pf1-regen'>
+	<h2 class='pf1-ds-feature-header bonus-header'>{{localize "HealthOverTime.Item.Label"}}</h2>
+	{{!-- Regeneration --}}
+	{{#if regen.visible}}
+	<div class='form-group'>
+		<label>{{localize "HealthOverTime.Item.RegenFormula.Label"}}</label>
+		<input type='text' data-dtype='String' class='regen-input formula'
+			value='{{regen.formula}}' data-target='regen'
+			placeholder='{{localize "HealthOverTime.Item.RegenFormula.Placeholder"}}'>
+	</div>
+	{{/if}}
+	{{!-- Fast Healing --}}
+	{{#if fastHeal.visible}}
+	<div class='form-group'>
+		<label>{{localize "HealthOverTime.Item.FastHealFormula.Label"}}</label>
+		<input type='text' data-dtype='String' class='fastheal-input formula'
+			value='{{fastHeal.formula}}' data-target='fastHeal'
+			placeholder='{{localize "HealthOverTime.Item.FastHealFormula.Placeholder"}}'>
+	</div>
+	{{/if}}
+	{{!-- Damage over time --}}
+	{{#if dot.visible}}
+	<div class='form-group input-select roll-bonuses dot-group'>
+		<label>{{localize "HealthOverTime.Item.DotFormula.Label"}}</label>
+		<div class='dot-config'>
+			<input type='text' data-dtype='String' class='dot-input formula'
+				value='{{dot.formula}}' data-target='dot'
+				placeholder='{{localize "HealthOverTime.Item.DotFormula.Placeholder"}}'>
+			<button type='button' class='dot-types-button damage-type-visual'
+				title='{{localize "HealthOverTime.Item.DotTypes.Select"}}'>
+				<span class='dot-type-label'>{{dot.typesLabel}}</span>
+			</button>
+		</div>
+	</div>
+	{{/if}}
+</div>

@@ -1,0 +1,10 @@
+{
+  "name": "pf1-damage-suite",
+  "version": "0.2.0-alpha.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "test:native": "node tests/native.test.mjs"
+  }
+}

@@ -1,0 +1,44 @@
+.pf1.item .pf1-phm-config {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.pf1.item .pf1-phm-config > .notes {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-dark-secondary);
+  font-size: var(--font-size-12);
+}
+
+.pf1.item .pf1-phm-config .pf1-phm-item-header {
+  margin-top: 0.75rem;
+}
+
+.pf1.item .pf1-phm-config .form-group {
+  align-items: center;
+}
+
+.pf1.item .pf1-phm-config .form-fields {
+  flex: 0 1 18rem;
+  align-items: center;
+}
+
+.pf1.item .pf1-phm-config input[data-pf1-phm-key] {
+  min-width: 0;
+  text-align: left;
+}
+
+.pf1.item .pf1-phm-config .units {
+  flex: 0 0 1rem;
+  text-align: center;
+}
+
+.pf1.item .pf1-phm-config .pf1-phm-resolved-formula {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: var(--color-text-dark-secondary);
+  font-size: var(--font-size-12);
+}
+
+.pf1.item .pf1-phm-config .pf1-phm-resolved-formula.invalid {
+  color: var(--color-level-error, #8b0000);
+}

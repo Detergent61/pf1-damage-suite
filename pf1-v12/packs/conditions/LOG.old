@@ -1,0 +1,8 @@
+2026/06/08-05:30:49.412 fb4 Recovering log #1944
+2026/06/08-05:30:49.416 fb4 Delete type=0 #1944
+2026/06/08-05:30:49.416 fb4 Delete type=3 #1942
+2026/06/08-05:37:06.274 1d14 Level-0 table #1949: started
+2026/06/08-05:37:06.274 1d14 Level-0 table #1949: 0 bytes OK
+2026/06/08-05:37:06.275 1d14 Delete type=0 #1947
+2026/06/08-05:37:06.278 1d14 Manual compaction at level-0 from '!items!7i87nIKjg4Kl1ap3' @ 72057594037927935 : 1 .. '!items!pewbyf97m4819b6l' @ 0 : 0; will stop at (end)
+2026/06/08-05:37:06.279 1d14 Manual compaction at level-1 from '!items!7i87nIKjg4Kl1ap3' @ 72057594037927935 : 1 .. '!items!pewbyf97m4819b6l' @ 0 : 0; will stop at (end)

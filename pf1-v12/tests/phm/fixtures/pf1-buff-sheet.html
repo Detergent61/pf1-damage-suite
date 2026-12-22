@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PF1 PHM Item Sheet Fixture</title>
+  <link rel="stylesheet" href="/styles/pf1-phm.css">
+  <style>
+    body {
+      margin: 2rem;
+      background: #d8d1bd;
+      color: #191813;
+      font: 14px Arial, sans-serif;
+    }
+
+    .window-app {
+      width: 760px;
+      padding: 1rem;
+      border: 1px solid #736953;
+      background: #f4efe3;
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    .primary-body {
+      height: 280px;
+      overflow: hidden;
+    }
+
+    .pf1.sheet.item .window-content .tab.active {
+      display: flex;
+      flex-flow: column nowrap;
+      height: 100%;
+      overflow: hidden scroll;
+    }
+
+    .pf1.sheet.item .window-content .tab section {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .form-header {
+      margin: 0.75rem 0 0.5rem;
+      border-bottom: 1px solid #736953;
+    }
+
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.4rem 0;
+    }
+
+    .form-group > label {
+      flex: 1;
+    }
+
+    .form-fields {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .hint,
+    .notes {
+      flex-basis: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="window-app pf1 sheet item type-feat">
+    <section class="window-content">
+      <form class="editable flexcol" autocomplete="off">
+        <nav class="sheet-navigation tabs" data-group="primary">
+          <a class="item" data-tab="details">Details</a>
+          <a class="item active" data-tab="advanced">Advanced</a>
+        </nav>
+
+        <section class="primary-body">
+          <div class="tab details" data-group="primary" data-tab="details">
+            <h3 class="form-header">Properties</h3>
+            <h3 class="form-header">Advanced</h3>
+          </div>
+
+          <div class="tab advanced active" data-group="primary" data-tab="advanced">
+            <div class="flexcol">
+              <div class="flags">
+                <h3 class="form-header">Flags</h3>
+                <div class="form-group">
+                  <label>Boolean Flags</label>
+                </div>
+                <div class="form-group">
+                  <label>Dictionary Flags</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="/tests/fixtures/pf1-buff-sheet.mjs"></script>
+</body>
+</html>

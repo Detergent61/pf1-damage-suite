@@ -1,0 +1,25 @@
+<div class='{{card.css}}'>
+	<div class='deltas'>
+		{{#if delta.value}}
+		<div class='health real'>
+			<label>{{localize 'PF1.HPShort'}}</label>
+			<span class='hp-delta delta {{#if (gt delta.value 0)}}gain{{else}}loss{{/if}}'>{{numberFormat delta.value sign=true decimals=0}}</span>
+			<span class='hp-explicit nowandthen'><span class='past'>{{past.value}}</span><span class='delim'> ⇒ </span><span class='current'>{{post.value}}</span></span>
+		</div>
+		{{/if}}
+		{{#if delta.nonlethal}}
+		<div class='health nonlethal'>
+			<label>{{localize 'HealthOverTime.Missing.NonlethalAbbr'}}</label>
+			<span class='nl-delta delta {{#if (gt delta.nonlethal 0)}}gain{{else}}loss{{/if}}'>{{numberFormat delta.nonlethal sign=true decimals=0}}</span>
+			<span class='nl-explicit nowandthen'><span class='nonlethal'>{{past.nonlethal}}</span><span class='delim'> ⇒ </span><span class='current'>{{post.nonlethal}}</span></span>
+		</div>
+		{{/if}}
+		{{#if delta.temp}}
+		<div class='health temp'>
+			<label>{{localize 'HealthOverTime.Missing.TempHPAbbr'}}</label>
+			<span class='thp-delta delta {{#if (gt delta.temp 0)}}gain{{else}}loss{{/if}}'>{{numberFormat delta.temp sign=true decimals=0}}</span>
+			<span class='thp-explicit nowandthen'><span class='past'>{{past.temp}}</span><span class='delim'> ⇒ </span><span class='current'>{{post.temp}}</span></span>
+		</div>
+		{{/if}}
+	</div>
+</div>

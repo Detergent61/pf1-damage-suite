@@ -1,0 +1,88 @@
+/* pf1-php */
+.message .chat-attack .pf1-php-row {
+  --pf1-php-font-size: var(--font-size-11);
+}
+
+.message .chat-attack .pf1-php-row td {
+  vertical-align: middle;
+  min-width: 0;
+}
+
+.message .chat-attack .pf1-php-row td.pf1-php-slot-roll,
+.message .chat-attack .pf1-php-row.pf1-php-row-normal-only td.roll.damage {
+  width: 40%;
+  max-width: 40%;
+}
+
+.message .chat-attack .pf1-php-row td.pf1-php-slot-type,
+.message .chat-attack .pf1-php-row.pf1-php-row-normal-only td.damage-types,
+.message .chat-attack .pf1-php-row.pf1-php-row-normal-only td.damage-type {
+  width: 60%;
+  max-width: 60%;
+}
+
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.pf1-php-slot-roll,
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.roll.damage {
+  width: 20%;
+  max-width: 20%;
+}
+
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.pf1-php-slot-type,
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.damage-types,
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.damage-type {
+  width: 30%;
+  max-width: 30%;
+}
+
+.message .chat-attack .pf1-php-row td.pf1-php-spacer {
+  padding: 0;
+}
+
+.message .chat-attack .pf1-php-row td.roll.damage.pf1-php-roll {
+  text-align: center;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.message .chat-attack .pf1-php-label {
+  font-size: var(--pf1-php-font-size);
+  display: inline-block;
+  line-height: 1.1;
+  width: min-content;
+  max-width: calc(100% - 6px);
+  min-width: 0;
+  padding: 1px 4px;
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+  background: rgba(255, 255, 240, 0.8);
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  box-sizing: border-box;
+  white-space: pre-line !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none;
+  font-weight: 700;
+}
+
+.message .chat-attack .pf1-php-row td.damage-types.pf1-php-types .damage-type .name,
+.message .chat-attack .pf1-php-row td.damage-type.pf1-php-types .damage-type .name {
+  font-size: var(--font-size-12);
+  white-space: nowrap;
+}
+
+.message .chat-attack .pf1-php-row.pf1-php-row-normal-only td.roll.damage.pf1-php-roll .pf1-php-label {
+  width: min(108px, calc(100% - 18px));
+  min-width: 0;
+  max-width: calc(100% - 18px);
+}
+
+.message .chat-attack .pf1-php-row.pf1-php-row-has-crit td.roll.damage.pf1-php-roll .pf1-php-label.pf1-php-label-crit {
+  width: auto;
+  min-width: 0;
+  max-width: calc(100% - 12px);
+  font-size: var(--pf1-php-font-size);
+  line-height: 1.1;
+}

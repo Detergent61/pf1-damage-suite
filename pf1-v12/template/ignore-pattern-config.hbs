@@ -1,0 +1,18 @@
+<section>
+	<ul class='ignore-patterns'>
+		{{#each regen.ignore}}
+		<li class='pattern'>
+			<input type='text' name='ignore.{{@index}}' value='{{this}}' {{#if @last}}autofocus{{/if}}>
+			{{#if (and @last (not this))}}
+			<a class='remove-pattern'><i class='fa-solid fa-fw' inert></i></a>
+			{{else}}
+			<a data-action="delPattern" class='remove-pattern'
+				data-tooltip="HealthOverTime.Config.DelPattern"
+				data-index='{{@index}}'><i class='fa-solid fa-square-minus fa-fw' inert></i></a>
+			{{/if}}
+		</li>
+		{{/each}}
+	</ul>
+
+	<hr>
+</section>

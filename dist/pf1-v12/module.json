@@ -1,0 +1,117 @@
+{
+  "id": "pf1-damage-suite",
+  "title": "PF1 Damage Suite",
+  "description": "Combines PF1 Percentage Hit Point Damage, Percentage Health Modifiers, Health Over Time, and Damage Recorder into one Foundry VTT module for PF1 damage and roll-data automation.",
+  "version": "0.2.0-alpha.7",
+  "authors": [
+    {
+      "name": "mattp"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14.370",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf1",
+        "type": "system",
+        "compatibility": {
+          "minimum": "12.1",
+          "verified": "12.1",
+          "maximum": "12.999.999"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "lib-wrapper",
+        "type": "module",
+        "compatibility": {}
+      }
+    ],
+    "recommends": [
+      {
+        "id": "mkah-pf1-item-hints",
+        "type": "module",
+        "compatibility": {
+          "minimum": "2.13"
+        }
+      },
+      {
+        "id": "pf1-source-link",
+        "type": "module",
+        "compatibility": {
+          "minimum": "0.2.0",
+          "verified": "0.2.0"
+        }
+      },
+      {
+        "id": "oloringal-pf1",
+        "type": "module",
+        "compatibility": {
+          "minimum": "1.1.0",
+          "verified": "1.1.0"
+        }
+      },
+      {
+        "id": "ckl-roll-bonuses",
+        "type": "module",
+        "compatibility": {}
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/index.js"
+  ],
+  "styles": [
+    "styles/pf1-damage-suite-item-sheet.css",
+    "styles/pf1-php.css",
+    "styles/pf1-phm.css",
+    "styles/pf1-damage-recorder.css",
+    "styles/health-over-time.css"
+  ],
+  "packs": [
+    {
+      "name": "conditions",
+      "label": "Health Conditions",
+      "path": "packs/conditions",
+      "type": "Item",
+      "system": "pf1"
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Conditions",
+      "color": "#792291",
+      "packs": [
+        "conditions"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "fr",
+      "name": "French",
+      "path": "lang/fr.json"
+    }
+  ],
+  "flags": {
+    "hotReload": {
+      "extensions": [
+        "css",
+        "hbs",
+        "js",
+        "json"
+      ]
+    }
+  },
+  "socket": true
+}

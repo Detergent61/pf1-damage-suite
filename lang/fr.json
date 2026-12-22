@@ -1,0 +1,73 @@
+{
+	"Koboldworks": {
+		"Regeneration": {
+			"Item": {
+				"Label": "Régénération et saignement",
+				"RegenFormula": {
+					"Label": "Formule de régénération",
+					"Placeholder": "par ex. 2d6"
+				},
+				"BleedFormula": {
+					"Label": "Formule de saignement",
+					"Placeholder": "par ex. 2d6"
+				},
+				"FastHealFormula": {
+					"Label": "Formule de guérison accélérée",
+					"Placeholder": "par ex. 2d6"
+				}
+			},
+			"ItemHint": {
+				"Bleed": "Saignement",
+				"BleedHint": "Saignement: {formula}",
+				"Regen": "Regen.",
+				"RegenHint": "Régénérer: {formula}",
+				"FastHeal": "GuerisonAcceleree",
+				"FastHealHint": "Guérison Accélérée: {formula}"
+			},
+			"Defeated": "Vaincu",
+			"Bleeding": "Saignement!",
+			"HPChange": "[{old} à {new}]",
+			"Card": "régénère",
+			"CardNeutral": "récupère",
+			"BadCard": "saigne de",
+			"BledOut": "s'est vidé de son sang.",
+			"Round": "Round {round}",
+			"Config": {
+				"IgnorePatternTitle": "Configuration du patron à ignorer",
+				"IgnorePatternButton": "Ouvrir la configuration du patron à ignorer",
+				"IgnorePatternHint": "Ignorer la régénération et les capacités de guérison accélérée (sur acteur) qui correspondent à ces expressions régulières.",
+				"AddPattern": "Jouter un patron",
+				"ChatCardLabel": "Carte de chat",
+				"ChatCardHint": "Affiche une carte à propos de la restoration de santé appliquée.",
+				"TransparencyLabel": "Transparence",
+				"TransparencyHint": "Afficher la carte de chat publiquement. Sinon chuchotée au joueurs appropriés.",
+				"AutoBleedLabel": "Saignement auto (quand mourant)",
+				"AutoBleedHint": "Applique automatiquement 1 dégât de saignement quand la créature est mourante.",
+				"AutoStabilizeLabel": "Stabilisation automatique",
+				"AutoStabilizeHint": "Effectue automatiquement des jets de stabilisation quand la créature est mourante.",
+				"StabilizeCardLabel": "Carte de stabilisation",
+				"StabilizeCardHint": "Affiche une carte à propos du jet de stabilisation du personnage.",
+				"AutoDefeatLabel": "Défaite automatique",
+				"AutoDefeatHint": "Marque les combattants comme étant vaincu quand ils se sont vidé de leur sang.",
+				"EquipmentLabel": "Inclure l'équipement",
+				"EquipmentHint": "Vérifier l'équipement pour des marqueurs de saignement/régénération.",
+				"DebugLabel": "Débogage",
+				"DebugHint": "Ajout de sortie console additionnelle pour aider à trouver des problèmes survenus."
+			},
+			"Stabilization": {
+				"VS": "contre"
+			}
+		},
+		"Bleed": {
+			"Ongoing": "Saignement!",
+			"Stopped": "Arrêt du saignement"
+		},
+		"Missing": {
+			"PF1": {
+				"StabilizationCheck": "Jet de stabilisation",
+				"TempHPAbbr": "PVT",
+				"NonlethalAbbr": "NL"
+			}
+		}
+	}
+}
