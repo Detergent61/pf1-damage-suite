@@ -372,7 +372,7 @@ async function card(formulas, mult = 2, type = "fire") {
   await ActorPF.applyDamage(18, { ...mixed([a],true), dialog:false });
   assert.equal(hp(a).value,49);
   const total = { textContent:"18", closest: () => ({dataset:{damageType:"critical"}}) };
-  const row = { dataset:{index:"0"}, querySelectorAll:() => [total], querySelector:() => null };
+  const row = { dataset:{index:"0"}, querySelectorAll:selector => selector === '.pf1-php-label' ? [] : [total], querySelector:() => null };
   Hooks.callAll("pf1.message.render", mixed([a]).message, {querySelectorAll:selector => selector === ".chat-attack" ? [row] : []});
   assert.equal(total.textContent,"18");
   assert.equal(mixed.template.damageRows[1].normal.inlineRoll.lastChild.nodeValue,"5");
