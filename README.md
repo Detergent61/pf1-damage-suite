@@ -69,7 +69,7 @@ Health Over Time provides item formulas for damage over time, bleed, regeneratio
 
 ## Installation
 
-- **PF1 v12:** version 0.2.10, source in [`pf1-v12/`](pf1-v12/).
+- **PF1 v12:** version 0.2.11, source in [`pf1-v12/`](pf1-v12/).
 - **PF1 v11:** version 0.1.0, source in the repository root.
 
 Download the appropriate ZIP from the repository’s [Releases](../../releases) page. Shut down Foundry and extract it. Place the extracted module folder in `Data/modules`; if the archive contains files at its root, place those files inside a `Data/modules/pf1-damage-suite` folder. Confirm that `Data/modules/pf1-damage-suite/module.json` exists. Enable the module and its required dependencies in the world. Install only the distribution matching your PF1 and Foundry versions; both release lines use the same module ID.
