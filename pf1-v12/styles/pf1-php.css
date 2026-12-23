@@ -36,7 +36,7 @@
     justify-content: center;
   }
 
-  & .pf1-php-button {
+  & .pf1-php-label:not(.pf1-php-resolved) .pf1-php-button {
     padding-inline: 1px;
   }
 
@@ -158,8 +158,13 @@
 .chat-attack .pf1-php-label.pf1-php-resolved .pf1-php-button::before {
   content: "\f6cf";
   font: var(--fa-font-solid);
-  color: var(--color-text-dark-inactive);
+  font-size: 0.8em;
+  color: var(--content-link-icon-color);
   margin-right: 0.25em;
+}
+
+.chat-attack .pf1-php-pair .pf1-php-label.pf1-php-resolved {
+  font-size: inherit;
 }
 
 .chat-attack .pf1-php-pair .pf1-php-label.pf1-php-resolved .pf1-php-button {
