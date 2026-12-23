@@ -1,42 +1,64 @@
 # PF1 Damage Suite
 
-## Project versions
+Adds damage and healing formulas based on a target’s maximum, current, or missing hit points. Percentages are resolved for each target and displayed on the damage card, with a clickable formula breakdown.
 
-| System | Source | Version |
-| --- | --- | --- |
-| PF1 v11 | repository root | 0.1.0 |
-| PF1 v12 | `pf1-v12/` | 0.2.0-alpha.10 |
+---
 
-The versioned distributions are in `dist/`. Pre-release versions are marked `alpha`.
+## Requirements
 
+- Pathfinder 1e 12.1 on Foundry VTT 14 for the current release.
+- [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper).
+- The PF1 v11 release also requires Nevela’s Automation Suite.
 
-PF1 Damage Suite combines these PF1 v11 / Foundry v13 damage automation modules into one installable module:
+---
 
-- `pf1-php`
-- `pf1-phm`
-- `pf1-health-over-time`
-- `pf1-damage-recorder`
+## Percentage Hit Point Damage
 
-The suite module id is `pf1-damage-suite`.
+Adds damage and healing formulas based on a target’s maximum, current, or missing hit points. Percentages are resolved for each target and displayed on the damage card, with a clickable formula breakdown.
 
-## Namespace Notes
+---
 
-The copied features still use their legacy flag scopes for saved actor, item, and chat data:
+## Percentage Health Modifiers
 
-- `flags.pf1-php.*`
-- `flags.pf1-phm.*`
-- `flags.pf1-health-over-time.*`
-- `flags.pf1-damage-recorder.*`
+Applies configured attacker, defender, and item modifiers to damage and healing. The damage dialog provides per-target controls for attacker and defender increases and decreases.
 
-That is intentional so existing configured items and actors remain readable when the standalone modules are disabled and this suite is enabled. Package-level operations such as settings, template URLs, sockets, libWrapper registrations, and public APIs use `pf1-damage-suite`.
+---
 
-Feature APIs are exposed under:
+## Health Over Time
 
-```js
-game.modules.get("pf1-damage-suite").api.php
-game.modules.get("pf1-damage-suite").api.phm
-game.modules.get("pf1-damage-suite").api.healthOverTime
-game.modules.get("pf1-damage-suite").api.damageRecorder
-```
+Processes periodic damage, fast healing, and regeneration through the PF1 damage workflow. It retains the predecessor’s saved flags and supports damage recording.
 
-The original standalone projects are still useful as references, but they should not be enabled alongside the suite unless you are deliberately testing duplicate-hook behavior.
+---
+
+## Damage Recorder
+
+Records applied damage for use in roll data and related automation. The suite preserves the original feature namespaces so existing actor and item configuration remains readable.
+
+---
+
+## Installation
+
+- **PF1 v12:** version 0.2.10, source in [`pf1-v12/`](pf1-v12/).
+- **PF1 v11:** version 0.1.0, source in the repository root.
+
+Download the appropriate ZIP from the repository’s [Releases](../../releases) page. Shut down Foundry and extract it. Place the extracted module folder in `Data/modules`; if the archive contains files at its root, place those files inside a `Data/modules/pf1-damage-suite` folder. Confirm that `Data/modules/pf1-damage-suite/module.json` exists. Enable the module and its required dependencies in the world. Install only the distribution matching your PF1 and Foundry versions; both release lines use the same module ID.
+
+These repositories are private, so Foundry cannot use an unauthenticated GitHub release URL as an automatic installation or update manifest. Download the ZIP from GitHub when updating.
+
+---
+
+## Usage
+
+Configure the suite’s features on actor and item sheets. Disable the four standalone predecessor modules when using the suite to avoid duplicate automation. See the [PF1 v12 guide](pf1-v12/README.md) for formulas, modifiers, and workflow details.
+
+---
+
+## License
+
+The Health Over Time-derived component retains its original [MIT license](LICENSES/health-over-time-MIT.txt). No project-wide license is specified for the remaining suite code.
+
+---
+
+## Credits
+
+Combines **PF1 Percentage Hit Point Damage**, **PF1 Percentage Health Modifiers**, **PF1 Health Over Time**, and **PF1 Damage Recorder**. The Health Over Time component derives from [Mana (MKAh)’s Health Over Time](https://gitlab.com/koboldworks/pf1/health-over-time); its original license and copyright notice are preserved.

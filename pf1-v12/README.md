@@ -1,4 +1,4 @@
-# PF1 Damage Suite 0.2.0-alpha.10
+# PF1 Damage Suite 0.2.10
 
 This distribution targets Foundry VTT 14.370 or later in v14 and Pathfinder 1e 12.1 or later in v12. It requires libWrapper. The v11 release stays in the project root with its original distribution.
 

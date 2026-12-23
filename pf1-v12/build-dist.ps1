@@ -7,7 +7,7 @@ $output = Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\pf1-v12'
 $filename = '{0}-{1}-pf1-v12.zip' -f $manifest.id, $manifest.version
 New-Item -Path $output -ItemType Directory -Force | Out-Null
 $archive = Join-Path $output $filename
-$assets = 'module.json','README.md','scripts','src','styles','template','lang','packs'
+$assets = 'module.json','README.md','LICENSES','scripts','src','styles','template','lang','packs'
 $files = foreach ($asset in $assets) {
     $item = Get-Item -LiteralPath (Join-Path $PSScriptRoot $asset)
     if ($item.PSIsContainer) {

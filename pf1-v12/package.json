@@ -1,6 +1,6 @@
 {
   "name": "pf1-damage-suite",
-  "version": "0.2.0-alpha.7",
+  "version": "0.2.10",
   "private": true,
   "type": "module",
   "scripts": {
