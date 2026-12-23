@@ -141,11 +141,13 @@
 
 /* A resolved value uses the same compact shape as PF1's inline damage roll. */
 .chat-attack .pf1-php-label.pf1-php-resolved {
+  display: inline;
   inline-size: auto;
+  vertical-align: baseline;
 }
 
 .chat-attack .pf1-php-label.pf1-php-resolved .pf1-php-button {
-  display: inline-flex;
+  display: inline;
   width: auto;
   margin: -1px 0;
   padding: 1px 4px 0;
@@ -159,6 +161,10 @@
   content: "\f6cf";
   font: var(--fa-font-solid);
   font-size: 0.8em;
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
   color: var(--content-link-icon-color);
   margin-right: 0.25em;
 }
@@ -168,6 +174,7 @@
 }
 
 .chat-attack .pf1-php-pair .pf1-php-label.pf1-php-resolved .pf1-php-button {
+  display: inline-flex;
   padding: 2px 5px;
   border-radius: 1em;
   line-height: 1;
