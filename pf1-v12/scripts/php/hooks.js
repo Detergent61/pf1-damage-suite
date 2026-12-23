@@ -741,70 +741,178 @@ function previewNumber(value) {
   return String(Number(Number(value).toPrecision(10)));
 }
 
-function previewCard(message, element, actor, context) {
-  const phpData = message.flags?.[FLAG_SCOPE]?.[FLAG_KEY];
-  if (!phpData || !element?.querySelectorAll) return;
-  const attacks = (message.systemRolls ?? message.system?.rolls)?.attacks;
+function termSignature(terms) {
+  return JSON.stringify(terms.map(({ pctExpr, hpType }) => [pctExpr, hpType]));
+}
 
-  for (const attackElement of element.querySelectorAll('.chat-attack')) {
+// Recover critical multipliers from saved roll indices on cards posted before
+// preview metadata existed. Use the result only when every label matches.
+function legacyCriticalMultipliers(attack, rolls, critMult, labels) {
+  const result = new Map();
+  const count = Math.max(1, (Number(critMult) || 2) - 1);
+  const critRolls = rolls?.critDamage;
+  if (!Array.isArray(critRolls) || !critRolls.length || critRolls.length % count !== 0) return result;
+  const segment = critRolls.length / count;
+  const expected = new Map();
+  for (const [parts, normal] of [[attack.normalParts ?? [], true], [attack.critParts ?? [], false]]) {
+    for (const part of parts) {
+      if (!Number.isInteger(part.critRollIdx) || part.critRollIdx < 0 || part.critRollIdx >= segment || !part.terms?.length) return new Map();
+      for (let r = 0; r < count; r++) expected.set(r * segment + part.critRollIdx,
+        { terms: part.terms, mult: normal && r === 0 ? 2 : 1 });
+    }
+  }
+  let i = 0;
+  for (const [, part] of [...expected].sort((a, b) => a[0] - b[0])) {
+    if (!labels[i]?.terms?.length) return new Map();
+    if (termSignature(labels[i].terms) === termSignature(part.terms)) {
+      result.set(labels[i++].label, part.mult);
+      continue;
+    }
+    for (const term of part.terms) {
+      if (!labels[i]?.terms?.length || termSignature(labels[i].terms) !== termSignature([term])) return new Map();
+      result.set(labels[i++].label, part.mult);
+    }
+  }
+  return i === labels.length ? result : new Map();
+}
+
+function preparePreviewCard(message, element) {
+  const phpData = message.flags?.[FLAG_SCOPE]?.[FLAG_KEY];
+  if (!phpData || !element?.querySelectorAll) return null;
+  const rollsByAttack = (message.systemRolls ?? message.system?.rolls)?.attacks;
+  const cards = [];
+  for (const attackElement of element.querySelectorAll(".chat-attack")) {
     const idx = Number.parseInt(attackElement.dataset.index, 10);
     if (!Number.isInteger(idx)) continue;
     const attack = getAttackPhpData(phpData, idx);
-    const rolls = attacks?.[idx];
-    const available = actor && attack && Array.isArray(rolls?.damage);
-    for (const side of ['normal', 'critical']) {
-      const header = attackElement.querySelector(side === 'normal'
+    const rolls = rollsByAttack?.[idx];
+    const headers = ["normal", "critical"].map(side => {
+      const node = attackElement.querySelector(side === "normal"
         ? 'th[data-damage-type="normal"] .inline-result, th.attack-damage .inline-result'
         : 'th[data-damage-type="critical"] .inline-result');
-      if (!header) continue;
-      if (header.dataset.phpOriginalTotal === undefined) {
-        header.dataset.phpOriginalTotal = header.textContent;
-        header.dataset.phpOriginalTitle = header.getAttribute?.('title') ?? '';
+      if (!node) return null;
+      if (node.dataset.phpOriginalTotal === undefined) {
+        node.dataset.phpOriginalTotal = node.textContent;
+        node.dataset.phpOriginalTitle = node.getAttribute?.("title") ?? "";
       }
-      const canPreview = available && (side === 'normal' || Array.isArray(rolls.critDamage));
-      const entries = canPreview ? percentageEntries({ message, attackIndex: idx, isCritical: side === 'critical' }, actor, context) : null;
-      if (entries) {
-        const total = entries.reduce((sum, entry) => sum + entry.value, 0);
-        header.textContent = previewNumber(total);
-        header.title = game.i18n.localize('PF1PHP.Preview.Total');
-      } else {
-        header.textContent = header.dataset.phpOriginalTotal;
-        if (header.dataset.phpOriginalTitle) header.title = header.dataset.phpOriginalTitle;
-        else header.removeAttribute('title');
+      return { node, side, original: node.dataset.phpOriginalTotal,
+        title: node.dataset.phpOriginalTitle, active: false };
+    }).filter(Boolean);
+    const labels = [...attackElement.querySelectorAll(".pf1-php-label")].map(label => ({
+      label, button: label.querySelector(".pf1-php-button"), terms: labelTerms(label.dataset),
+    })).filter(data => data.button && data.terms?.length);
+    const legacy = attack ? legacyCriticalMultipliers(attack, rolls, phpData.critMult,
+      labels.filter(data => data.label.dataset.phpSide === "crit")) : new Map();
+    for (const data of labels) {
+      data.full = termsLabel(data.terms);
+      data.mult = Number(data.label.dataset.phpPreviewMult ??
+        (data.label.dataset.phpSide === "normal" ? 1 : legacy.get(data.label) ?? NaN));
+      data.active = false;
+    }
+    cards.push({ idx, attack, rolls, headers, labels });
+  }
+  return { message, cards };
+}
+
+function previewCard(prepared, actor, context) {
+  if (!prepared) return;
+  for (const card of prepared.cards) {
+    const available = actor && card.attack && Array.isArray(card.rolls?.damage);
+    for (const header of card.headers) {
+      const canPreview = available && (header.side === "normal" || Array.isArray(card.rolls.critDamage));
+      const entries = canPreview ? percentageEntries({ message: prepared.message, attackIndex: card.idx,
+        isCritical: header.side === "critical" }, actor, context) : null;
+      const value = entries ? previewNumber(entries.reduce((sum, entry) => sum + entry.value, 0)) : header.original;
+      if (header.node.textContent !== value) header.node.textContent = value;
+      if (!!entries !== header.active) {
+        if (entries) header.node.title = game.i18n.localize("PF1PHP.Preview.Total");
+        else if (header.title) header.node.title = header.title;
+        else header.node.removeAttribute("title");
+        header.active = !!entries;
       }
     }
-
-    for (const label of attackElement.querySelectorAll('.pf1-php-label')) {
-      const button = label.querySelector('.pf1-php-button');
-      const terms = labelTerms(label.dataset);
-      if (!button || !terms?.length) continue;
-      const full = termsLabel(terms);
-      // Old cards lack the multiplier identifying critical-only and repeated rolls.
-      // Keep their critical labels as percentages rather than guessing.
-      const mult = Number(label.dataset.phpPreviewMult ?? (label.dataset.phpSide === 'normal' ? 1 : NaN));
-      if (available && Number.isFinite(mult) && mult >= 1) {
-        const amount = resolveTermAmounts(terms, actor, mult, context).reduce((sum, value) => sum + value, 0);
-        const shown = previewNumber(amount);
-        button.textContent = shown;
-        button.setAttribute('aria-label', `${shown} (${full})`);
-        button.title = `${full} — ${game.i18n.localize('PF1PHP.Preview.Unrounded')}`;
-      } else {
-        button.textContent = full;
-        button.setAttribute('aria-label', full);
-        button.removeAttribute('title');
+    for (const data of card.labels) {
+      const active = !!available && Number.isFinite(data.mult) && data.mult >= 1;
+      const value = active ? previewNumber(resolveTermAmounts(data.terms, actor, data.mult, context)
+        .reduce((sum, amount) => sum + amount, 0)) : data.full;
+      if (data.button.textContent !== value) {
+        data.button.textContent = value;
+        data.button.setAttribute("aria-label", active ? `${value} (${data.full})` : data.full);
+      }
+      if (active !== data.active) {
+        data.label.classList?.toggle?.("pf1-php-resolved", active);
+        if (active) data.button.title = `${data.full} — ${game.i18n.localize("PF1PHP.Preview.Unrounded")}`;
+        else data.button.removeAttribute("title");
+        data.active = active;
       }
     }
   }
 }
 
+const previewTracked = new WeakMap();
+const previewEntries = new Set();
+let previewObserver;
 let previewScheduled = false;
+let previewRegistrations = 0;
+
+function forgetPreview(ref, element) {
+  previewEntries.delete(ref);
+  if (element) {
+    previewObserver?.unobserve(element);
+    previewTracked.delete(element);
+  }
+}
+
+function trackPreview(message, element) {
+  const prepared = preparePreviewCard(message, element);
+  if (!prepared?.cards.length) return null;
+  // Bound observer registrations left behind when chat history is replaced.
+  if (++previewRegistrations % 32 === 0) {
+    for (const ref of previewEntries) {
+      const oldElement = ref.deref();
+      const oldEntry = oldElement ? previewTracked.get(oldElement) : null;
+      if (!oldElement || !oldEntry || (oldElement.isConnected === false && oldEntry.wasConnected)) {
+        forgetPreview(ref, oldElement);
+      }
+    }
+  }
+  let entry = previewTracked.get(element);
+  if (!entry) {
+    const ref = new WeakRef(element);
+    entry = { ref, visible: !globalThis.IntersectionObserver, wasConnected: element.isConnected === true };
+    previewTracked.set(element, entry);
+    previewEntries.add(ref);
+    if (globalThis.IntersectionObserver) {
+      previewObserver ??= new IntersectionObserver(changes => {
+        for (const change of changes) {
+          const current = previewTracked.get(change.target);
+          if (!current) continue;
+          if (change.target.isConnected) current.wasConnected = true;
+          else if (current.wasConnected) { forgetPreview(current.ref, change.target); continue; }
+          current.visible = change.isIntersecting;
+          if (current.visible) schedulePreviewRefresh();
+        }
+      });
+      previewObserver.observe(element);
+    }
+  }
+  entry.prepared = prepared;
+  return prepared;
+}
+
 function refreshVisiblePreviews() {
   previewScheduled = false;
   const actor = selectedPreviewActor();
   const context = actor ? previewContext(actor) : null;
-  for (const element of globalThis.document?.querySelectorAll?.('.chat-message[data-message-id]') ?? []) {
-    const message = game.messages?.get(element.dataset.messageId);
-    if (message?.flags?.[FLAG_SCOPE]?.[FLAG_KEY]) previewCard(message, element, actor, context);
+  for (const ref of previewEntries) {
+    const element = ref.deref();
+    const entry = element ? previewTracked.get(element) : null;
+    if (!element || !entry || (element.isConnected === false && entry.wasConnected)) {
+      forgetPreview(ref, element);
+      continue;
+    }
+    if (element.isConnected === true) entry.wasConnected = true;
+    if (entry.visible) previewCard(entry.prepared, actor, context);
   }
 }
 
@@ -859,8 +967,9 @@ function renderPercentages(message, element) {
       cell.append(pair);
     }
   }
+  const prepared = trackPreview(message, element);
   const actor = selectedPreviewActor();
-  if (actor) previewCard(message, element, actor, previewContext(actor));
+  if (actor) previewCard(prepared, actor, previewContext(actor));
 }
 
 export function registerHooks() {

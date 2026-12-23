@@ -743,12 +743,16 @@ async function card(formulas, mult = 2, type = "fire") {
   const normal = header(2), critical = header(6);
   const makeLabel = (pct, type, side, multiplier) => {
     const button = {textContent:'', setAttribute(name,value) { this[name]=value; }, removeAttribute(name) { delete this[name]; }};
-    return {dataset:{phpLabelPct:pct, phpLabelHpType:type, phpSide:side, phpPreviewMult:String(multiplier)},
+    const dataset = {phpLabelPct:pct, phpLabelHpType:type, phpSide:side};
+    if (multiplier != null) dataset.phpPreviewMult = String(multiplier);
+    const classes = new Set();
+    return {dataset, classes, classList:{toggle(name, active) { if (active) classes.add(name); else classes.delete(name); }},
       querySelector: selector => selector === '.pf1-php-button' ? button : null, button};
   };
+  // These critical labels are from cards saved before preview metadata existed.
   const buttons = [makeLabel('10','max','normal',1), makeLabel('10','value','normal',1),
-    makeLabel('10','max','crit',2), makeLabel('10','value','crit',2),
-    makeLabel('10','max','crit',1), makeLabel('10','value','crit',1)];
+    makeLabel('10','max','crit',null), makeLabel('10','value','crit',null),
+    makeLabel('10','max','crit',null), makeLabel('10','value','crit',null)];
   const attack = {
     dataset:{index:'0'},
     querySelector(selector) { return selector.includes('data-damage-type="normal"') ? normal : critical; },
@@ -768,6 +772,7 @@ async function card(formulas, mult = 2, type = "fire") {
     assert.equal(normal.textContent, '15');
     assert.equal(critical.textContent, '45');
     assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','5','20','10','10','5']);
+    assert.ok(buttons.every(label=>label.classes.has('pf1-php-resolved')), 'Resolved buttons use compact styling');
     assert.equal(JSON.stringify(message), originalMessage, 'Preview must not change the message or its roll data');
     assert.ok(buttons[0].button['aria-label'].includes('Maximum Hit Points'));
 
@@ -791,6 +796,7 @@ async function card(formulas, mult = 2, type = "fire") {
     assert.equal(normal.textContent.trim(), '2');
     assert.equal(critical.textContent.trim(), '6');
     assert.equal(buttons[0].button.textContent, '10% Maximum Hit Points');
+    assert.ok(buttons.every(label=>!label.classes.has('pf1-php-resolved')), 'Original labels restore their styling');
     assert.equal(JSON.stringify(message), originalMessage);
     canvas.tokens.controlled = [token];
     game.user.isGM = false;
@@ -815,6 +821,9 @@ async function card(formulas, mult = 2, type = "fire") {
     parts.flatMap(part=>part.terms).find(term=>term.hpType === 'max').pctExpr = '(@pct)';
     for (const i of [0,2,4]) buttons[i].dataset.phpLabelPct = '(@pct)';
     canvas.tokens.controlled = [token];
+    // A message update rerenders the card and refreshes its cached terms.
+    Hooks.callAll('pf1.message.render', message, root);
+    reads = 0;
     Hooks.callAll('controlToken', token, true);
     Hooks.callAll('controlToken', token, true);
     await flush();
@@ -828,5 +837,64 @@ async function card(formulas, mult = 2, type = "fire") {
     globalThis.canvas = originalCanvas;
     game.messages = originalMessages;
     game.user.isGM = originalGm;
+  }
+}
+
+{
+  const c = await card(["10%hp.max + 10%hp.value"]);
+  const target = actor({},100);
+  hp(target).value = 50;
+  const message = c([target]).message;
+  const savedCanvas = globalThis.canvas, savedObserver = globalThis.IntersectionObserver;
+  const savedFrame = globalThis.requestAnimationFrame;
+  let callback, unobserved = 0, scheduled = [];
+  globalThis.IntersectionObserver = class {
+    constructor(fn) { callback = fn; }
+    observe() {}
+    unobserve() { unobserved++; }
+  };
+  globalThis.requestAnimationFrame = fn => { scheduled.push(fn); };
+  globalThis.canvas = {ready:true, tokens:{controlled:[]}};
+  const makeRoot = () => {
+    const header = value => ({textContent:String(value), dataset:{}, getAttribute:()=>null,
+      removeAttribute(name){delete this[name];}});
+    const normal = header(2), critical = header(4);
+    const labels = [['max','normal'],['value','normal'],['max','crit'],['value','crit']].map(([hpType,side]) => {
+      const button = {textContent:'', setAttribute(name,value){this[name]=value;}, removeAttribute(name){delete this[name];}};
+      return {dataset:{phpLabelPct:'10',phpLabelHpType:hpType,phpSide:side},
+        classList:{toggle(){}}, querySelector:()=>button, button};
+    });
+    const attack = {dataset:{index:'0'},
+      querySelector: selector => selector.includes('data-damage-type="normal"') ? normal : critical,
+      querySelectorAll: selector => selector === '.pf1-php-label' ? labels : []};
+    const root = {isConnected:true, querySelectorAll: selector => selector === '.chat-attack' ? [attack] : []};
+    return {root,normal,critical};
+  };
+  try {
+    const roots = Array.from({length:100}, makeRoot);
+    for (const {root} of roots) Hooks.callAll('pf1.message.render', message, root);
+    canvas.tokens.controlled = [{actor:target}];
+    Hooks.callAll('controlToken', canvas.tokens.controlled[0], true);
+    assert.equal(scheduled.length, 1);
+    scheduled.shift()();
+    assert.ok(roots.every(item=>item.normal.textContent === '2'));
+    callback(roots.slice(0,5).map(({root}) => ({target:root,isIntersecting:true})));
+    assert.equal(scheduled.length, 1, 'Visible entries share one scheduled refresh');
+    scheduled.shift()();
+    assert.equal(roots.filter(item=>item.normal.textContent === '15').length, 5);
+    assert.equal(roots.filter(item=>item.normal.textContent === '2').length, 95);
+    callback([{target:roots[99].root,isIntersecting:true}]);
+    scheduled.shift()();
+    assert.equal(roots[99].normal.textContent, '15', 'A card updates when it scrolls into view');
+    roots[0].root.isConnected = false;
+    callback([{target:roots[0].root,isIntersecting:false}]);
+    assert.equal(unobserved, 1, 'Removed chat cards stop being observed');
+    console.log('PASS viewport-limited refresh and detached-card cleanup');
+  } finally {
+    globalThis.canvas = savedCanvas;
+    if (savedObserver === undefined) delete globalThis.IntersectionObserver;
+    else globalThis.IntersectionObserver = savedObserver;
+    if (savedFrame === undefined) delete globalThis.requestAnimationFrame;
+    else globalThis.requestAnimationFrame = savedFrame;
   }
 }

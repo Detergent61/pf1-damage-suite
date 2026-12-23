@@ -41,11 +41,11 @@
   }
 
   /* Leave space for a damage icon beside its name at sidebar width. */
-  & .pf1-php-label {
+  & .pf1-php-label:not(.pf1-php-resolved) {
     inline-size: 5em;
   }
 
-  & .pf1-php-pair .pf1-php-label {
+  & .pf1-php-pair .pf1-php-label:not(.pf1-php-resolved) {
     inline-size: 5.75em;
   }
 }
@@ -137,4 +137,37 @@
 
 .chat-attack .pf1-php-details .part-total {
   white-space: nowrap;
+}
+
+/* A resolved value uses the same compact shape as PF1's inline damage roll. */
+.chat-attack .pf1-php-label.pf1-php-resolved {
+  inline-size: auto;
+}
+
+.chat-attack .pf1-php-label.pf1-php-resolved .pf1-php-button {
+  display: inline-flex;
+  width: auto;
+  margin: -1px 0;
+  padding: 1px 4px 0;
+  border-radius: 2px;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+/* Foundry's roll anchor displays this icon unless Little Helper melds damage. */
+.chat-attack .pf1-php-label.pf1-php-resolved .pf1-php-button::before {
+  content: "\f6cf";
+  font: var(--fa-font-solid);
+  color: var(--color-text-dark-inactive);
+  margin-right: 0.25em;
+}
+
+.chat-attack .pf1-php-pair .pf1-php-label.pf1-php-resolved .pf1-php-button {
+  padding: 2px 5px;
+  border-radius: 1em;
+  line-height: 1;
+}
+
+.chat-attack .pf1-php-pair .pf1-php-label.pf1-php-resolved .pf1-php-button::before {
+  display: none;
 }
