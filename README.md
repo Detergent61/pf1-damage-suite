@@ -55,7 +55,7 @@ For an actor with 100 maximum HP and 60 current HP, the first three terms above 
 
 `(@attributes.hp.max)%hp.max` is also valid: the target's maximum HP becomes the percentage, applied to that same maximum HP. For a target with 100 maximum HP, that is 100% of 100, or 100 before defenses. It does **not** mean a flat amount equal to maximum HP for every possible maximum; at 200 maximum HP it represents 200% of 200.
 
-Positive percentage results have a minimum of 1 before scaling and defenses. Percentage terms are resolved separately for each target; the chat roll uses a placeholder for each term until damage is applied. Click a percentage button on a chat card to view its breakdown.
+Positive percentage results have a minimum of 1 before scaling and defenses. Percentage terms are resolved separately for each target; the chat roll uses a placeholder for each term until damage is applied. A formula such as `10%hp.max + 10%hp.value` shows a separate button for each term on new chat cards. Click a percentage button to view its breakdown. Terms in the same damage formula retain their existing combined calculation and damage type.
 
 ### Modifiers and recording
 

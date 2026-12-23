@@ -527,7 +527,7 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
   const assignPhpSide = (rowIdx, side, terms, typeIds = []) => {
     if (!Number.isInteger(rowIdx) || rowIdx < 0 || !terms?.length) return;
     phpRows[rowIdx] ??= {};
-    phpRows[rowIdx][side] = makePhpDisplayRoll(terms, typeIds, side);
+    phpRows[rowIdx][side] = terms.map(term => makePhpDisplayRoll([term], typeIds, side));
   };
 
   const rc = repeatCount;
@@ -576,17 +576,19 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
     const phpRow = phpRows[rowIdx] ?? {};
     const normalPlaceholder = normPhpIdx.has(rowIdx);
     const critPlaceholder = critPhpIdx.has(rowIdx);
-    const usedNormalInBase = normalPlaceholder && !!phpRow.normal;
-    const usedCritInBase = critPlaceholder && !!phpRow.crit;
+    const normalTerms = phpRow.normal ?? [];
+    const critTerms = phpRow.crit ?? [];
+    const usedNormalInBase = normalPlaceholder && normalTerms.length > 0;
+    const usedCritInBase = critPlaceholder && critTerms.length > 0;
 
     const baseRow = {
       normal: usedNormalInBase
-        ? phpRow.normal
+        ? normalTerms[0]
         : normalPlaceholder
           ? null
           : visibleDamageRoll(originalRow.normal, damageSer[rowIdx]),
       crit: usedCritInBase
-        ? phpRow.crit
+        ? critTerms[0]
         : critPlaceholder
           ? null
           : visibleDamageRoll(originalRow.crit, critDmgSer[rowIdx]),
@@ -594,11 +596,15 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
 
     if (baseRow.normal || baseRow.crit) rebuiltRows.push(baseRow);
 
-    const extraRow = {
-      normal: phpRow.normal && !usedNormalInBase ? phpRow.normal : null,
-      crit: phpRow.crit && !usedCritInBase ? phpRow.crit : null,
-    };
-    if (extraRow.normal || extraRow.crit) rebuiltRows.push(extraRow);
+    const normalStart = usedNormalInBase ? 1 : 0;
+    const critStart = usedCritInBase ? 1 : 0;
+    const extraCount = Math.max(normalTerms.length - normalStart, critTerms.length - critStart);
+    for (let i = 0; i < extraCount; i++) {
+      rebuiltRows.push({
+        normal: normalTerms[normalStart + i] ?? null,
+        crit: critTerms[critStart + i] ?? null,
+      });
+    }
   }
 
   return rebuiltRows;
