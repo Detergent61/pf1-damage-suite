@@ -399,9 +399,31 @@ async function card(formulas, mult = 2, type = "fire") {
   const multi = await card(["10+10%hp.max+5%hp.max"]);
   assert.equal(multi.template.damage.total,12);
   assert.equal(multi.template.damageRows[0].normal.inlineRoll.lastChild.nodeValue,"10");
+  assert.deepEqual(multi.template.damageRows.slice(1).map(row => row.normal.inlineRoll.outerHTML), [
+    "10% Maximum Hit Points", "5% Maximum Hit Points",
+  ]);
   await ActorPF.applyDamage(12,{...multi([a]),dialog:false});
   assert.equal(hp(a).value,130);
   console.log("PASS mixed HP rows omit placeholders while totals, damage types and applied amounts stay independent");
+}
+{
+  const c = await card(["10%hp.max + 10%hp.value"], 3, "slashing");
+  const rows = c.template.damageRows;
+  assert.deepEqual(rows.filter(row => row.normal).map(row => row.normal.inlineRoll.outerHTML), [
+    "10% Maximum Hit Points", "10% Current Hit Points",
+  ]);
+  assert.deepEqual(rows.filter(row => row.crit).map(row => row.crit.inlineRoll.outerHTML), [
+    "10% Maximum Hit Points", "10% Current Hit Points",
+    "10% Maximum Hit Points", "10% Current Hit Points",
+  ]);
+  for (const row of rows) for (const side of [row.normal, row.crit]) {
+    if (side) assert.deepEqual([...side.damageType.types], ["slashing"]);
+  }
+  const target = actor({},100);
+  target.system.attributes.hp.value = 50;
+  assert.equal(new Damage({value:2, ...c([target])}).targets.get(target.uuid).total, 15);
+  assert.equal(new Damage({value:6, ...c([target],true)}).targets.get(target.uuid).total, 45);
+  console.log("PASS multiple HP terms have separate typed normal and critical buttons and retain their combined damage");
 }
 {
   const { Tick } = await import("../src/health-over-time/periodic.mjs");
@@ -678,6 +700,14 @@ async function card(formulas, mult = 2, type = "fire") {
     const target = actor({}, 200);
     await ActorPF.applyDamage(1, {...c([target]), dialog:false});
     assert.equal(hp(target).value, 180);
+    labels.length = 0;
+    await card([formula + " + 5%hp.value"]);
+    assert.deepEqual(labels.map(l => [l.dataset.phpSide, l.dataset.phpLabelPct, l.dataset.phpLabelHpType]), [
+      ["normal", "10", "max"], ["normal", "5", "value"],
+      ["crit", "10", "max"], ["crit", "5", "value"],
+    ]);
+    assert.equal(labels[0].dataset.phpFormula, formula);
+    assert.equal(labels[1].dataset.phpFormula, undefined);
   } finally { globalThis.document = saved; }
   console.log("PASS scaled percentage buttons retain the source formula and apply the resolved amount");
 }
