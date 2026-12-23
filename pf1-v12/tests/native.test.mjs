@@ -711,3 +711,122 @@ async function card(formulas, mult = 2, type = "fire") {
   } finally { globalThis.document = saved; }
   console.log("PASS scaled percentage buttons retain the source formula and apply the resolved amount");
 }
+{
+  const saved = globalThis.document;
+  const labels = [];
+  globalThis.document = {createElement() {
+    const el = saved.createElement('span');
+    labels.push(el);
+    return el;
+  }};
+  try {
+    await card(['10%hp.max + 10%hp.value'], 3);
+    assert.deepEqual(labels.map(label=>[label.dataset.phpSide,label.dataset.phpPreviewMult]), [
+      ['normal','1'], ['normal','1'], ['crit','2'], ['crit','2'], ['crit','1'], ['crit','1'],
+    ]);
+  } finally { globalThis.document = saved; }
+  console.log('PASS critical percentage buttons identify their share of the complete critical roll');
+}
+{
+  const c = await card(["10%hp.max + 10%hp.value"], 3);
+  const target = actor({},100);
+  hp(target).value = 50;
+  const message = c([target]).message;
+  const originalMessage = JSON.stringify(message);
+  const other = actor({},200);
+  const originalDocument = globalThis.document;
+  const originalCanvas = globalThis.canvas;
+  const originalMessages = game.messages;
+  const originalGm = game.user.isGM;
+  const token = {actor:target, document:{id:'preview-token'}};
+  const header = total => ({textContent:String(total), dataset:{}, title:'', removeAttribute(name) { delete this[name]; }});
+  const normal = header(2), critical = header(6);
+  const makeLabel = (pct, type, side, multiplier) => {
+    const button = {textContent:'', setAttribute(name,value) { this[name]=value; }, removeAttribute(name) { delete this[name]; }};
+    return {dataset:{phpLabelPct:pct, phpLabelHpType:type, phpSide:side, phpPreviewMult:String(multiplier)},
+      querySelector: selector => selector === '.pf1-php-button' ? button : null, button};
+  };
+  const buttons = [makeLabel('10','max','normal',1), makeLabel('10','value','normal',1),
+    makeLabel('10','max','crit',2), makeLabel('10','value','crit',2),
+    makeLabel('10','max','crit',1), makeLabel('10','value','crit',1)];
+  const attack = {
+    dataset:{index:'0'},
+    querySelector(selector) { return selector.includes('data-damage-type="normal"') ? normal : critical; },
+    querySelectorAll(selector) { return selector === '.pf1-php-label' ? buttons : []; },
+  };
+  const root = {dataset:{messageId:'preview-message'}, querySelectorAll(selector) { return selector === '.chat-attack' ? [attack] : []; }};
+  globalThis.canvas = {ready:true, tokens:{controlled:[token]}};
+  globalThis.document = {querySelectorAll: selector => selector === '.chat-message[data-message-id]' ? [root] : []};
+  game.messages = new Map([['preview-message',message]]);
+  const flush = async () => { await Promise.resolve(); };
+  try {
+    Hooks.callAll('pf1.message.render', message, root);
+    assert.equal(normal.textContent, '15', 'Newly rendered cards preview the existing selection');
+    assert.equal(critical.textContent, '45');
+    Hooks.callAll('controlToken', token, true);
+    await flush();
+    assert.equal(normal.textContent, '15');
+    assert.equal(critical.textContent, '45');
+    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','5','20','10','10','5']);
+    assert.equal(JSON.stringify(message), originalMessage, 'Preview must not change the message or its roll data');
+    assert.ok(buttons[0].button['aria-label'].includes('Maximum Hit Points'));
+
+    hp(target).value = 20;
+    Hooks.callAll('updateActor', target, {}, {}, game.user.id);
+    await flush();
+    assert.equal(normal.textContent, '12');
+    assert.equal(critical.textContent, '36');
+    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','2','20','4','10','2']);
+
+    hp(target).max = 15;
+    hp(target).value = 15;
+    Hooks.callAll('updateToken', token.document, {delta:{}}, {}, game.user.id);
+    await flush();
+    assert.equal(normal.textContent, '3', 'Percentage terms round together per formula');
+    assert.deepEqual(buttons.slice(0,2).map(label=>label.button.textContent), ['1.5','1.5']);
+
+    canvas.tokens.controlled = [token,{actor:other}];
+    Hooks.callAll('controlToken', token, false);
+    await flush();
+    assert.equal(normal.textContent.trim(), '2');
+    assert.equal(critical.textContent.trim(), '6');
+    assert.equal(buttons[0].button.textContent, '10% Maximum Hit Points');
+    assert.equal(JSON.stringify(message), originalMessage);
+    canvas.tokens.controlled = [token];
+    game.user.isGM = false;
+    target.isOwner = false;
+    Hooks.callAll('controlToken', token, true);
+    await flush();
+    assert.equal(normal.textContent.trim(), '2', 'Do not expose HP for a non-owned actor');
+    target.isOwner = true;
+    Hooks.callAll('controlToken', token, true);
+    await flush();
+    assert.equal(normal.textContent, '3');
+    canvas.tokens.controlled = [];
+    Hooks.callAll('controlToken', token, false);
+    await flush();
+    assert.equal(normal.textContent.trim(), '2');
+    assert.equal(buttons[0].button.textContent, '10% Maximum Hit Points');
+    hp(target).max = 100;
+    hp(target).value = 50;
+    let reads = 0;
+    target.getRollData = () => { reads++; return {pct:20}; };
+    const parts = message.flags['pf1-php'].phpData.attacks[0].normalParts;
+    parts.flatMap(part=>part.terms).find(term=>term.hpType === 'max').pctExpr = '(@pct)';
+    for (const i of [0,2,4]) buttons[i].dataset.phpLabelPct = '(@pct)';
+    canvas.tokens.controlled = [token];
+    Hooks.callAll('controlToken', token, true);
+    Hooks.callAll('controlToken', token, true);
+    await flush();
+    assert.equal(normal.textContent, '25');
+    assert.equal(critical.textContent, '75');
+    assert.equal(buttons[0].button.textContent, '20');
+    assert.equal(reads, 1, 'Coalesced previews share one actor roll-data snapshot');
+    console.log('PASS selected-token preview, fractional grouping, critical repeats, HP updates and visibility');
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.canvas = originalCanvas;
+    game.messages = originalMessages;
+    game.user.isGM = originalGm;
+  }
+}

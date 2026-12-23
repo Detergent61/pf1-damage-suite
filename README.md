@@ -55,7 +55,7 @@ For an actor with 100 maximum HP and 60 current HP, the first three terms above 
 
 `(@attributes.hp.max)%hp.max` is also valid: the target's maximum HP becomes the percentage, applied to that same maximum HP. For a target with 100 maximum HP, that is 100% of 100, or 100 before defenses. It does **not** mean a flat amount equal to maximum HP for every possible maximum; at 200 maximum HP it represents 200% of 200.
 
-Positive percentage results have a minimum of 1 before scaling and defenses. Percentage terms are resolved separately for each target; the chat roll uses a placeholder for each term until damage is applied. A formula such as `10%hp.max + 10%hp.value` shows a separate button for each term on new chat cards. Click a percentage button to view its breakdown. Terms in the same damage formula retain their existing combined calculation and damage type.
+Positive percentage results have a minimum of 1 before scaling and defenses. Percentage terms are resolved separately for each target; the chat roll uses a placeholder for each term until damage is applied. A formula such as `10%hp.max + 10%hp.value` shows a separate button for each term on new chat cards. Click a percentage button to view its breakdown. Terms in the same damage formula retain their existing combined calculation and damage type. When you select exactly one token, the GM or its owner sees the target-specific damage preview and unrounded percentage contributions on new cards. Totals are calculated before defenses and modifiers; clearing the selection or selecting several tokens restores the standard labels. Some critical buttons on older cards remain percentage labels.
 
 ### Modifiers and recording
 
@@ -69,7 +69,7 @@ Health Over Time provides item formulas for damage over time, bleed, regeneratio
 
 ## Installation
 
-- **PF1 v12:** version 0.2.11, source in [`pf1-v12/`](pf1-v12/).
+- **PF1 v12:** version 0.2.12, source in [`pf1-v12/`](pf1-v12/).
 - **PF1 v11:** version 0.1.0, source in the repository root.
 
 Download the appropriate ZIP from the repository’s [Releases](../../releases) page. Shut down Foundry and extract it. Place the extracted module folder in `Data/modules`; if the archive contains files at its root, place those files inside a `Data/modules/pf1-damage-suite` folder. Confirm that `Data/modules/pf1-damage-suite/module.json` exists. Enable the module and its required dependencies in the world. Install only the distribution matching your PF1 and Foundry versions; both release lines use the same module ID.

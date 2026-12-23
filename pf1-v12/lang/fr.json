@@ -1,5 +1,9 @@
 {
 	"PF1PHP": {
+		"Preview": {
+			"Total": "Aperçu des dégâts du jeton sélectionné avant défenses et modificateurs",
+			"Unrounded": "Avant l’arrondi du total"
+		},
 		"HpType": {
 			"max": "Points de vie maximum",
 			"value": "Points de vie actuels",

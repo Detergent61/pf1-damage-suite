@@ -5,7 +5,7 @@
 import { SUITE_MODULE_ID } from "../shared/module-ids.js";
 import {
   FLAG_SCOPE, FLAG_KEY,
-  parseTerms, resolveTerms, termsLabel, getHpTypeName, hasPhp, simplifyPctExpr, startsWithPhpTerm,
+  parseTerms, resolveTerms, resolveTermAmounts, termsLabel, getHpTypeName, hasPhp, simplifyPctExpr, startsWithPhpTerm,
 } from "./php-terms.js";
 
 // PF1 reads the original formula again at pf1.action.damage.configure.
@@ -14,6 +14,7 @@ import {
 export function registerEarlyPatches() {
   // Foundry starts rendering the chat log before pf1.ready.
   Hooks.on("pf1.message.render", renderPercentages);
+  registerPreviewHooks();
 
   libWrapper.register(SUITE_MODULE_ID, "foundry.dice.Roll.replaceFormulaData",
     function(wrapped, formula, ...args) {
@@ -421,10 +422,11 @@ function percentageFormula(terms) {
   return terms.map(t => `${t.sourcePctExpr ?? t.pctExpr}%hp.${t.hpType}`).join(" + ");
 }
 
-function makeInlineRollData(terms, side) {
+function makeInlineRollData(terms, side, previewMult = null) {
   const label = document.createElement("span");
   label.className = "inline-roll inline-dsn-hidden pf1-php-label";
   label.dataset.phpSide = side;
+  if (previewMult != null) label.dataset.phpPreviewMult = String(previewMult);
   // Keep the full text in the saved card. Each client formats its own copy.
   label.textContent = termsLabel(terms);
   if (terms.some(t => t.sourcePctExpr)) label.dataset.phpFormula = percentageFormula(terms);
@@ -470,9 +472,9 @@ function makeDisplayDamageTypeData(typeIds = []) {
   return { types, standard, custom };
 }
 
-function makePhpDisplayRoll(terms, typeIds = [], side = null) {
+function makePhpDisplayRoll(terms, typeIds = [], side = null, previewMult = null) {
   return {
-    inlineRoll: makeInlineRollData(terms, side),
+    inlineRoll: makeInlineRollData(terms, side, previewMult),
     damageType: makeDisplayDamageTypeData(typeIds),
   };
 }
@@ -524,10 +526,10 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
     ? Math.round(critDmgSer.length / repeatCount)
     : 0;
 
-  const assignPhpSide = (rowIdx, side, terms, typeIds = []) => {
+  const assignPhpSide = (rowIdx, side, terms, typeIds = [], previewMult = 1) => {
     if (!Number.isInteger(rowIdx) || rowIdx < 0 || !terms?.length) return;
     phpRows[rowIdx] ??= {};
-    phpRows[rowIdx][side] = terms.map(term => makePhpDisplayRoll([term], typeIds, side));
+    phpRows[rowIdx][side] = terms.map(term => makePhpDisplayRoll([term], typeIds, side, previewMult));
   };
 
   const rc = repeatCount;
@@ -550,7 +552,7 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
   for (const part of attackPhp.normalParts ?? []) {
     assignPhpSide(part.partIdx, "normal", part.terms, part.damageType);
     if (part.critRollIdx != null) {
-      for (let r = 0; r < rc; r++) assignPhpSide(r * N + part.critRollIdx, "crit", part.terms, part.damageType);
+      for (let r = 0; r < rc; r++) assignPhpSide(r * N + part.critRollIdx, "crit", part.terms, part.damageType, r === 0 ? 2 : 1);
     }
   }
   for (const part of attackPhp.nonCritParts ?? []) {
@@ -613,7 +615,7 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
 /** Read the original rolls, including the options persisted with old chat cards.
  * PF1 merges like types in the dialog, so remove each placeholder before grouping.
  */
-export function percentageEntries(options, actor) {
+export function percentageEntries(options, actor, context = {}) {
   const { phpData, attackPhp: attack, resolvedAttackIdx } = resolveAttackPhpContext(options);
   if (!attack || ![attack.normalParts, attack.critParts, attack.nonCritParts].some(a => a?.length)) return null;
   const critical = isCriticalApply(options);
@@ -636,7 +638,7 @@ export function percentageEntries(options, actor) {
   addRolls(rolls?.damage, attack.normalRollTypes);
   if (critical) addRolls(rolls?.critDamage, attack.critRollTypes);
   const mult = options.critMult || phpData.critMult || 2;
-  for (const { raw, typeIds } of buildPhpRawEntries(attack, actor, critical, mult)) add(typeIds, raw);
+  for (const { raw, typeIds } of buildPhpRawEntries(attack, actor, critical, mult, context)) add(typeIds, raw);
   // Keep an explicit zero so PF1 does not reinsert the placeholder as untyped damage.
   if (!entries.size) add(["untyped"], 0);
   return [...entries.values()].map(entry => ({...entry, value: Math.max(0, entry.value)}));
@@ -717,6 +719,120 @@ function percentageButton(label, full, terms, graded) {
   label.replaceChildren(button, host);
 }
 
+// Preview only a single controlled actor whose HP the current user can inspect.
+// Never change the saved message, serialized rolls, or apply-damage data attributes.
+function selectedPreviewActor() {
+  const controlled = globalThis.canvas?.ready ? canvas.tokens?.controlled : null;
+  if (controlled?.length !== 1) return null;
+  const actor = controlled[0]?.actor;
+  if (!actor?.system?.attributes?.hp || (!game.user?.isGM && actor.isOwner !== true)) return null;
+  return actor;
+}
+
+function previewContext(actor) {
+  let rollData;
+  return {
+    hp: actor.system.attributes.hp,
+    get rollData() { return rollData ??= actor.getRollData?.() ?? {}; },
+  };
+}
+
+function previewNumber(value) {
+  return String(Number(Number(value).toPrecision(10)));
+}
+
+function previewCard(message, element, actor, context) {
+  const phpData = message.flags?.[FLAG_SCOPE]?.[FLAG_KEY];
+  if (!phpData || !element?.querySelectorAll) return;
+  const attacks = (message.systemRolls ?? message.system?.rolls)?.attacks;
+
+  for (const attackElement of element.querySelectorAll('.chat-attack')) {
+    const idx = Number.parseInt(attackElement.dataset.index, 10);
+    if (!Number.isInteger(idx)) continue;
+    const attack = getAttackPhpData(phpData, idx);
+    const rolls = attacks?.[idx];
+    const available = actor && attack && Array.isArray(rolls?.damage);
+    for (const side of ['normal', 'critical']) {
+      const header = attackElement.querySelector(side === 'normal'
+        ? 'th[data-damage-type="normal"] .inline-result, th.attack-damage .inline-result'
+        : 'th[data-damage-type="critical"] .inline-result');
+      if (!header) continue;
+      if (header.dataset.phpOriginalTotal === undefined) {
+        header.dataset.phpOriginalTotal = header.textContent;
+        header.dataset.phpOriginalTitle = header.getAttribute?.('title') ?? '';
+      }
+      const canPreview = available && (side === 'normal' || Array.isArray(rolls.critDamage));
+      const entries = canPreview ? percentageEntries({ message, attackIndex: idx, isCritical: side === 'critical' }, actor, context) : null;
+      if (entries) {
+        const total = entries.reduce((sum, entry) => sum + entry.value, 0);
+        header.textContent = previewNumber(total);
+        header.title = game.i18n.localize('PF1PHP.Preview.Total');
+      } else {
+        header.textContent = header.dataset.phpOriginalTotal;
+        if (header.dataset.phpOriginalTitle) header.title = header.dataset.phpOriginalTitle;
+        else header.removeAttribute('title');
+      }
+    }
+
+    for (const label of attackElement.querySelectorAll('.pf1-php-label')) {
+      const button = label.querySelector('.pf1-php-button');
+      const terms = labelTerms(label.dataset);
+      if (!button || !terms?.length) continue;
+      const full = termsLabel(terms);
+      // Old cards lack the multiplier identifying critical-only and repeated rolls.
+      // Keep their critical labels as percentages rather than guessing.
+      const mult = Number(label.dataset.phpPreviewMult ?? (label.dataset.phpSide === 'normal' ? 1 : NaN));
+      if (available && Number.isFinite(mult) && mult >= 1) {
+        const amount = resolveTermAmounts(terms, actor, mult, context).reduce((sum, value) => sum + value, 0);
+        const shown = previewNumber(amount);
+        button.textContent = shown;
+        button.setAttribute('aria-label', `${shown} (${full})`);
+        button.title = `${full} — ${game.i18n.localize('PF1PHP.Preview.Unrounded')}`;
+      } else {
+        button.textContent = full;
+        button.setAttribute('aria-label', full);
+        button.removeAttribute('title');
+      }
+    }
+  }
+}
+
+let previewScheduled = false;
+function refreshVisiblePreviews() {
+  previewScheduled = false;
+  const actor = selectedPreviewActor();
+  const context = actor ? previewContext(actor) : null;
+  for (const element of globalThis.document?.querySelectorAll?.('.chat-message[data-message-id]') ?? []) {
+    const message = game.messages?.get(element.dataset.messageId);
+    if (message?.flags?.[FLAG_SCOPE]?.[FLAG_KEY]) previewCard(message, element, actor, context);
+  }
+}
+
+function schedulePreviewRefresh() {
+  if (previewScheduled) return;
+  previewScheduled = true;
+  if (typeof globalThis.requestAnimationFrame === 'function') requestAnimationFrame(refreshVisiblePreviews);
+  else queueMicrotask(refreshVisiblePreviews);
+}
+
+function registerPreviewHooks() {
+  Hooks.on('controlToken', schedulePreviewRefresh);
+  Hooks.on('canvasReady', schedulePreviewRefresh);
+  Hooks.on('canvasTearDown', schedulePreviewRefresh);
+  Hooks.on('updateActor', actor => {
+    const selected = selectedPreviewActor();
+    if (selected && (actor === selected || actor.uuid === selected.uuid)) schedulePreviewRefresh();
+  });
+  Hooks.on('updateToken', token => {
+    const selected = globalThis.canvas?.tokens?.controlled;
+    if (selected?.length === 1 && selected[0]?.document === token) schedulePreviewRefresh();
+  });
+  Hooks.on('updateItem', item => {
+    const selected = selectedPreviewActor();
+    if (selected && (item.parent === selected || item.parent?.uuid === selected.uuid)) schedulePreviewRefresh();
+  });
+}
+
 function renderPercentages(message, element) {
   if (!message.flags?.[FLAG_SCOPE]?.[FLAG_KEY]) return;
   const graded = littleHelperEnabled("inline-roll-grading");
@@ -743,6 +859,8 @@ function renderPercentages(message, element) {
       cell.append(pair);
     }
   }
+  const actor = selectedPreviewActor();
+  if (actor) previewCard(message, element, actor, previewContext(actor));
 }
 
 export function registerHooks() {

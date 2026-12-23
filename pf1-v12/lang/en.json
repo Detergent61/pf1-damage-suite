@@ -14,6 +14,10 @@
         "Hint": "Logs startup messages and damage or healing timings in the console, including the actor update and Damage Recorder."
       }
     },
+    "Preview": {
+      "Total": "Selected token damage preview before defenses and modifiers",
+      "Unrounded": "Before combined rounding"
+    },
     "LabelSuffix": "(resolved on apply)",
     "ChatLabel": "% of {hpType}"
   },

@@ -529,25 +529,36 @@ export function replacePhpFormulaData(formula, data, opts, replaceFormulaData) {
  * @param {ActorPF}  actor
  * @param {number}   critMult - 1 for normal, critMult for crit
  */
-export function resolveTerms(terms, actor, critMult = 1, context = {}) {
+function accumulateTermAmounts(terms, actor, critMult, context, amounts = null) {
   if (!terms?.length) return 0;
   const hp       = context.hp ?? actor.system?.attributes?.hp;
-  if (!hp) return 0;
+  if (!hp) {
+    if (amounts) for (const _term of terms) amounts.push(0);
+    return 0;
+  }
   const mult     = Math.max(1, critMult);
   let rollData;
-  let rawTotal   = 0;
-
+  let rawTotal = 0;
   for (const { pctExpr, hpType } of terms) {
     if (hasAtVariables(pctExpr)) rollData ??= context.rollData ?? actor.getRollData?.() ?? {};
     const pctRaw = evalPctExpr(pctExpr, rollData);
-    if (!Number.isFinite(pctRaw) || pctRaw <= 0) continue;
-    const percent = pctRaw / 100;
-    const base = getResolvedHpBase(hp, hpType);
-    if (base == null) continue;
-    const resolved = percent * Math.max(0, base) * mult;
-    if (resolved <= 0) continue;
-    rawTotal += resolved;
+    const base = Number.isFinite(pctRaw) && pctRaw > 0 ? getResolvedHpBase(hp, hpType) : null;
+    const resolved = base == null ? 0 : pctRaw / 100 * Math.max(0, base) * mult;
+    const amount = Number.isFinite(resolved) && resolved > 0 ? resolved : 0;
+    if (amounts) amounts.push(amount);
+    rawTotal += amount;
   }
+  return rawTotal;
+}
+
+export function resolveTermAmounts(terms, actor, critMult = 1, context = {}) {
+  const amounts = [];
+  accumulateTermAmounts(terms, actor, critMult, context, amounts);
+  return amounts;
+}
+
+export function resolveTerms(terms, actor, critMult = 1, context = {}) {
+  const rawTotal = accumulateTermAmounts(terms, actor, critMult, context);
   if (rawTotal <= 0) return 0;
   // PF1 floors damage instances before ratios and defenses. Keep the module's
   // minimum-one rule for any positive percentage result.
