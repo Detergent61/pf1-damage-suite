@@ -2,7 +2,7 @@
 
 This distribution targets Foundry VTT 14.370 or later in v14 and Pathfinder 1e 12.1 or later in v12. It requires libWrapper. The v11 release stays in the project root with its original distribution.
 
-Alpha 7 matches the outline, alignment and text of percentage buttons to regular damage rolls. Click a percentage to see the breakdown in PF1's standard roll view. Click again or press Escape to close it. Opening the breakdown leaves the roll and the target's HP unchanged.
+Version 0.2.7 matched the outline, alignment and text of percentage buttons to regular damage rolls. Click a percentage to see the breakdown in PF1's standard roll view. Click again or press Escape to close it. Opening the breakdown leaves the roll and the target's HP unchanged.
 
 ## Installation
 
@@ -37,7 +37,7 @@ In PF1 Damage Suite on the affected client, turn on **Enable debug logging** and
 
 Turn off debug logging after testing.
 
-## Alpha limits
+## Compatibility notes
 
 PF1 decides which defenses apply. In 12.1 a resistance listed against miscellaneous force damage and a free-text Bleed vulnerability did not automatically modify the test hit. Use registered types and check the dialog when relying on custom defenses. NAS-specific absorption pools, grouped hits and temporary HP pool automation are outside this distribution. Other modules that set HP directly bypass the action and damage hooks.
 
