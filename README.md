@@ -36,6 +36,37 @@ Records applied damage for use in roll data and related automation. The suite pr
 
 ---
 
+> The following usage reference describes the PF1 v12 release. For PF1 v11, see the [earlier documentation](docs/previous-readme.md).
+
+## Percentage HP Formula Reference
+
+Put a percentage HP term in a PF1 damage or healing formula as `NUMBER%hp.TYPE` or `(EXPRESSION)%hp.TYPE`. The percentage is calculated for each target when the effect is applied. The parenthesized expression supplies the **percentage**, and its actor roll-data references are evaluated against that target.
+
+| Term | HP amount used as the base |
+| --- | --- |
+| `10%hp.max` | Maximum HP |
+| `10%hp.value` | Current HP |
+| `10%hp.missing` | Missing HP |
+| `10%hp.offset` | Missing HP; legacy alias for `missing` |
+| `10%hp.temp` | Temporary HP |
+| `10%hp.nonlethal` | Accumulated nonlethal damage |
+
+For an actor with 100 maximum HP and 60 current HP, the first three terms above resolve to 10, 6 and 4 HP respectively, before defenses and other modifiers. You can combine a term with ordinary damage, such as `10 + 10%hp.max`, or calculate the percentage itself, such as `(5 + @attributes.hd.total)%hp.missing`. Parentheses are required around an expression before `%hp.TYPE`.
+
+`(@attributes.hp.max)%hp.max` is also valid: the target's maximum HP becomes the percentage, applied to that same maximum HP. For a target with 100 maximum HP, that is 100% of 100, or 100 before defenses. It does **not** mean a flat amount equal to maximum HP for every possible maximum; at 200 maximum HP it represents 200% of 200.
+
+Positive percentage results have a minimum of 1 before scaling and defenses. Percentage terms are resolved separately for each target; the chat roll uses a placeholder for each term until damage is applied. Click a percentage button on a chat card to view its breakdown.
+
+### Modifiers and recording
+
+Configure percentage health modifiers on items and active buffs. Incoming and outgoing damage, healing, and temporary HP modifiers use percentage-point formulas; positive values increase the amount and negative values decrease it. Actor-wide item modifiers require buffs to be active and equipment to be equipped; item-specific modifiers apply when that item causes the effect. Damage modifiers apply after defenses in item, outgoing, then incoming order; healing and temporary HP follow the same order when source context is available. In Apply Damage, the attacker and defender increase/decrease controls can be switched separately for each target. Item-specific modifiers remain independent.
+
+Enable Damage Recorder on an item to record incoming or outgoing damage, configure filters and reset conditions, and use the recorded values in formulas. The displayed roll-data paths include `@damage.record.<item tag>` for incoming damage and `@damage.record.outgoing.<item tag>` for outgoing damage. Replace `<item tag>` with the item's actual roll-data tag. Incoming records can filter sources; outgoing records can filter target actors and the items or actions that caused the damage. Reset options include turn start, turn end, after damage over time, rest and a matching action, as well as manual reset or never resetting.
+
+Health Over Time provides item formulas for damage over time, bleed, regeneration and fast healing, with damage types for damage and bleed. Its settings include chat-card visibility and style, automatic dying bleed, stabilization and defeated markers, equipment inclusion, and ignore patterns for regeneration or fast healing. Damage is processed before regeneration and fast healing. PF1 applies its normal damage defenses; direct HP edits by other modules can bypass the suite's damage hooks. The [PF1 v12 guide](pf1-v12/README.md) covers healing, temporary HP and the application order in more detail.
+
+---
+
 ## Installation
 
 - **PF1 v12:** version 0.2.10, source in [`pf1-v12/`](pf1-v12/).
