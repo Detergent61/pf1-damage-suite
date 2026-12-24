@@ -81,6 +81,8 @@ Enable the module and its required dependencies in the world. Foundry uses this 
 
 Existing copies installed from an older ZIP may not have update metadata. To enable updates, install the appropriate manifest or replace the module once with the matching `-foundry.zip` from [Releases](../../releases). For manual installation, shut down Foundry and ensure the extracted files are in `Data/modules/pf1-damage-suite/` with `module.json` directly inside that folder.
 
+For maintainers, see [Publishing Foundry releases](RELEASING.md) for the steps required when publishing a new version.
+
 ---
 
 ## Usage
