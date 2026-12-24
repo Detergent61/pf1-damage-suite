@@ -2,7 +2,7 @@
   "id": "pf1-damage-suite",
   "title": "PF1 Damage Suite",
   "description": "Combines PF1 Percentage Hit Point Damage, Percentage Health Modifiers, Health Over Time, and Damage Recorder into one Foundry VTT module for PF1 damage and roll-data automation.",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "authors": [
     {
       "name": "mattp"
