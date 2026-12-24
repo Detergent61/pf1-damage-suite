@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "authors": [
     {
-      "name": "mattp"
+      "name": "Detergent"
     }
   ],
   "compatibility": {
@@ -118,5 +118,8 @@
         "json"
       ]
     }
-  }
+  },
+  "url": "https://github.com/Detergent61/pf1-damage-suite",
+  "manifest": "https://raw.githubusercontent.com/Detergent61/pf1-damage-suite/main/module.json",
+  "download": "https://github.com/Detergent61/pf1-damage-suite/releases/download/v0.1.0/pf1-damage-suite-0.1.0-pf1-v11-foundry.zip"
 }

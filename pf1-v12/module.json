@@ -5,7 +5,7 @@
   "version": "0.2.12",
   "authors": [
     {
-      "name": "mattp"
+      "name": "Detergent"
     }
   ],
   "compatibility": {
@@ -113,5 +113,8 @@
       ]
     }
   },
-  "socket": true
+  "socket": true,
+  "url": "https://github.com/Detergent61/pf1-damage-suite",
+  "manifest": "https://raw.githubusercontent.com/Detergent61/pf1-damage-suite/main/pf1-v12/module.json",
+  "download": "https://github.com/Detergent61/pf1-damage-suite/releases/download/v0.2.12/pf1-damage-suite-0.2.12-pf1-v12-foundry.zip"
 }
