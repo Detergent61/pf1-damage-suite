@@ -69,4 +69,20 @@ function makeCard(mult=2,legacy=true,grouped=false){
  eq(writes,30,"only visible card totals and buttons rewritten");
  callback([{target:many[99].root,isIntersecting:true}]);scheduled.shift()();eq(many[99].a.textContent,"15","card updates as it enters view");
 }
+{
+ const c=makeCard(2,true); c.actor.system.attributes.hp.max=107; c.actor.system.attributes.hp.value=53;
+ let prepared=api.preparePreviewCard(c.message,c.root); api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
+ eq([c.a.textContent,c.c.textContent],["15","31"],"each term rounds separately after critical multiplier");
+ eq(c.ls.map(x=>x.button.textContent),["10","5","21","10"],"percentage buttons round individually");
+ c.actor.system.attributes.hp.max=5;c.actor.system.attributes.hp.value=5;
+ api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
+ eq([c.a.textContent,c.c.textContent],["2","2"],"minimum one per positive term");
+ eq(c.ls.map(x=>x.button.textContent),["1","1","1","1"],"minimum per displayed term");
+}
+{
+ const c=makeCard(3,true); c.actor.system.attributes.hp.max=107; c.actor.system.attributes.hp.value=53;
+ const prepared=api.preparePreviewCard(c.message,c.root);api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
+ eq(c.c.textContent,"47","x3 damage rounds each term after the full multiplier");
+ eq(c.ls.slice(2).map(x=>x.button.textContent),["21","10","10","5"],"individual critical rows round their displayed shares");
+}
 console.log("PASS legacy critical rows, combined labels, x3, ambiguous fallback, no redundant writes, visible and detached cards");
