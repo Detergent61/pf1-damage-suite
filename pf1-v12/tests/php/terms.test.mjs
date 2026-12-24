@@ -115,6 +115,17 @@ export async function runPf1PhpSelfTest() {
   });
 
 
+  run("Each percentage term is rounded separately, including minimums and criticals", () => {
+    const actor = {system:{attributes:{hp:{max:107,value:53}}}};
+    const terms = parseTerms("10%hp.max + 10%hp.value").terms;
+    assertEqual(resolveTerms(terms, actor), 15, "10.7 and 5.3 individually floor to 10 and 5");
+    assertEqual(resolveTerms(terms, actor, 2), 31, "Critical multiplication precedes each term's floor");
+    actor.system.attributes.hp = {max:5,value:5};
+    assertEqual(resolveTerms(terms, actor), 2, "Each positive term below one has a one-point minimum");
+    actor.system.attributes.hp = {max:0,value:0};
+    assertEqual(resolveTerms(terms, actor), 0, "Zero-valued terms remain zero");
+  });
+
   run("dynamic PHP terms share one roll-data read per application", () => {
     let reads = 0;
     let percent = 10;

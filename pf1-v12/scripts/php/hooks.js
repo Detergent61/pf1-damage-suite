@@ -5,7 +5,7 @@
 import { SUITE_MODULE_ID } from "../shared/module-ids.js";
 import {
   FLAG_SCOPE, FLAG_KEY,
-  parseTerms, resolveTerms, resolveTermAmounts, termsLabel, getHpTypeName, hasPhp, simplifyPctExpr, startsWithPhpTerm,
+  parseTerms, resolveTerms, termsLabel, getHpTypeName, hasPhp, simplifyPctExpr, startsWithPhpTerm,
 } from "./php-terms.js";
 
 // PF1 reads the original formula again at pf1.action.damage.configure.
@@ -833,15 +833,14 @@ function previewCard(prepared, actor, context) {
     }
     for (const data of card.labels) {
       const active = !!available && Number.isFinite(data.mult) && data.mult >= 1;
-      const value = active ? previewNumber(resolveTermAmounts(data.terms, actor, data.mult, context)
-        .reduce((sum, amount) => sum + amount, 0)) : data.full;
+      const value = active ? previewNumber(resolveTerms(data.terms, actor, data.mult, context)) : data.full;
       if (data.button.textContent !== value) {
         data.button.textContent = value;
         data.button.setAttribute("aria-label", active ? `${value} (${data.full})` : data.full);
       }
       if (active !== data.active) {
         data.label.classList?.toggle?.("pf1-php-resolved", active);
-        if (active) data.button.title = `${data.full} — ${game.i18n.localize("PF1PHP.Preview.Unrounded")}`;
+        if (active) data.button.title = `${data.full} — ${game.i18n.localize("PF1PHP.Preview.Total")}`;
         else data.button.removeAttribute("title");
         data.active = active;
       }

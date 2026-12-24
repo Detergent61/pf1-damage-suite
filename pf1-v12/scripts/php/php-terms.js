@@ -558,11 +558,10 @@ export function resolveTermAmounts(terms, actor, critMult = 1, context = {}) {
 }
 
 export function resolveTerms(terms, actor, critMult = 1, context = {}) {
-  const rawTotal = accumulateTermAmounts(terms, actor, critMult, context);
-  if (rawTotal <= 0) return 0;
-  // PF1 floors damage instances before ratios and defenses. Keep the module's
-  // minimum-one rule for any positive percentage result.
-  return Math.max(1, Math.floor(rawTotal));
+  // Each percentage term is a separate damage contribution. Apply the
+  // minimum-one rule and floor each positive contribution before combining.
+  return resolveTermAmounts(terms, actor, critMult, context)
+    .reduce((total, amount) => total + (amount > 0 ? Math.max(1, Math.floor(amount)) : 0), 0);
 }
 
 function formatTermsText(terms) {

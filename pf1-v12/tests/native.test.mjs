@@ -787,8 +787,8 @@ async function card(formulas, mult = 2, type = "fire") {
     hp(target).value = 15;
     Hooks.callAll('updateToken', token.document, {delta:{}}, {}, game.user.id);
     await flush();
-    assert.equal(normal.textContent, '3', 'Percentage terms round together per formula');
-    assert.deepEqual(buttons.slice(0,2).map(label=>label.button.textContent), ['1.5','1.5']);
+    assert.equal(normal.textContent, '2', 'Percentage terms round individually');
+    assert.deepEqual(buttons.slice(0,2).map(label=>label.button.textContent), ['1','1']);
 
     canvas.tokens.controlled = [token,{actor:other}];
     Hooks.callAll('controlToken', token, false);
@@ -807,7 +807,7 @@ async function card(formulas, mult = 2, type = "fire") {
     target.isOwner = true;
     Hooks.callAll('controlToken', token, true);
     await flush();
-    assert.equal(normal.textContent, '3');
+    assert.equal(normal.textContent, '2');
     canvas.tokens.controlled = [];
     Hooks.callAll('controlToken', token, false);
     await flush();
