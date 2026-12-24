@@ -72,9 +72,14 @@ Health Over Time provides item formulas for damage over time, bleed, regeneratio
 - **PF1 v12:** version 0.2.12, source in [`pf1-v12/`](pf1-v12/).
 - **PF1 v11:** version 0.1.0, source in the repository root.
 
-Download the appropriate ZIP from the repository’s [Releases](../../releases) page. Shut down Foundry and extract it. Place the extracted module folder in `Data/modules`; if the archive contains files at its root, place those files inside a `Data/modules/pf1-damage-suite` folder. Confirm that `Data/modules/pf1-damage-suite/module.json` exists. Enable the module and its required dependencies in the world. Install only the distribution matching your PF1 and Foundry versions; both release lines use the same module ID.
+To install through Foundry, open **Add-on Modules → Install Module** and paste the appropriate manifest URL:
 
-These repositories are private, so Foundry cannot use an unauthenticated GitHub release URL as an automatic installation or update manifest. Download the ZIP from GitHub when updating.
+- **PF1 v12 / Foundry 14:** `https://raw.githubusercontent.com/Detergent61/pf1-damage-suite/main/pf1-v12/module.json`
+- **PF1 v11:** `https://raw.githubusercontent.com/Detergent61/pf1-damage-suite/main/module.json`
+
+Enable the module and its required dependencies in the world. Foundry uses this manifest to check the corresponding release line for updates. Install only the distribution matching your PF1 and Foundry versions; the two lines use the same module ID. When moving to the other PF1 release line, install using its manifest URL.
+
+Existing copies installed from an older ZIP may not have update metadata. To enable updates, install the appropriate manifest or replace the module once with the matching `-foundry.zip` from [Releases](../../releases). For manual installation, shut down Foundry and ensure the extracted files are in `Data/modules/pf1-damage-suite/` with `module.json` directly inside that folder.
 
 ---
 
