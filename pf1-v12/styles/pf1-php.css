@@ -117,6 +117,15 @@
   max-inline-size: 54%;
 }
 
+/* Match Little Helper's inline baseline after the percentage resolves. */
+.chat-attack .pf1-php-pair:has(> .pf1-php-label.pf1-php-resolved) {
+  display: block;
+}
+
+.chat-attack .pf1-php-pair:has(> .pf1-php-label.pf1-php-resolved) .damage-type-visual {
+  max-inline-size: none;
+}
+
 /* Only the open tooltip needs Foundry's inline-roll styles. */
 .chat-attack .pf1-php-tooltip.inline-roll {
   display: contents;
