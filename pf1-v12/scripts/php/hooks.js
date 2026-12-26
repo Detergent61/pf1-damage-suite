@@ -552,7 +552,7 @@ function rebuildDisplayDamageRows(renderAtk, sysAtk, attackPhp, critMult = 2) {
   for (const part of attackPhp.normalParts ?? []) {
     assignPhpSide(part.partIdx, "normal", part.terms, part.damageType);
     if (part.critRollIdx != null) {
-      for (let r = 0; r < rc; r++) assignPhpSide(r * N + part.critRollIdx, "crit", part.terms, part.damageType, r === 0 ? 2 : 1);
+      for (let r = 0; r < rc; r++) assignPhpSide(r * N + part.critRollIdx, "crit", part.terms, part.damageType, 1);
     }
   }
   for (const part of attackPhp.nonCritParts ?? []) {
@@ -805,8 +805,13 @@ function preparePreviewCard(message, element) {
       labels.filter(data => data.label.dataset.phpSide === "crit")) : new Map();
     for (const data of labels) {
       data.full = termsLabel(data.terms);
-      data.mult = Number(data.label.dataset.phpPreviewMult ??
+      const savedMult = Number(data.label.dataset.phpPreviewMult ??
         (data.label.dataset.phpSide === "normal" ? 1 : legacy.get(data.label) ?? NaN));
+      // Critical rows show the additional rolls only; normal damage is already
+      // present in the normal column and included in the critical header.
+      // Older cards may have persisted 2 for the first critical row.
+      data.mult = data.label.dataset.phpSide === "crit" && Number.isFinite(savedMult) && savedMult >= 1
+        ? 1 : savedMult;
       data.active = false;
     }
     cards.push({ idx, attack, rolls, headers, labels });
