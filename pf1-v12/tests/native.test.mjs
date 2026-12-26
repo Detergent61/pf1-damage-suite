@@ -722,7 +722,7 @@ async function card(formulas, mult = 2, type = "fire") {
   try {
     await card(['10%hp.max + 10%hp.value'], 3);
     assert.deepEqual(labels.map(label=>[label.dataset.phpSide,label.dataset.phpPreviewMult]), [
-      ['normal','1'], ['normal','1'], ['crit','2'], ['crit','2'], ['crit','1'], ['crit','1'],
+      ['normal','1'], ['normal','1'], ['crit','1'], ['crit','1'], ['crit','1'], ['crit','1'],
     ]);
   } finally { globalThis.document = saved; }
   console.log('PASS critical percentage buttons identify their share of the complete critical roll');
@@ -771,7 +771,7 @@ async function card(formulas, mult = 2, type = "fire") {
     await flush();
     assert.equal(normal.textContent, '15');
     assert.equal(critical.textContent, '45');
-    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','5','20','10','10','5']);
+    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','5','10','5','10','5']);
     assert.ok(buttons.every(label=>label.classes.has('pf1-php-resolved')), 'Resolved buttons use compact styling');
     assert.equal(JSON.stringify(message), originalMessage, 'Preview must not change the message or its roll data');
     assert.ok(buttons[0].button['aria-label'].includes('Maximum Hit Points'));
@@ -781,7 +781,7 @@ async function card(formulas, mult = 2, type = "fire") {
     await flush();
     assert.equal(normal.textContent, '12');
     assert.equal(critical.textContent, '36');
-    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','2','20','4','10','2']);
+    assert.deepEqual(buttons.map(label=>label.button.textContent), ['10','2','10','2','10','2']);
 
     hp(target).max = 15;
     hp(target).value = 15;

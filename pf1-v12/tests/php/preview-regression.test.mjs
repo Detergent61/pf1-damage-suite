@@ -30,7 +30,7 @@ function makeCard(mult=2,legacy=true,grouped=false){
 {
  const c=makeCard(2,true);let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
  eq([c.a.textContent,c.c.textContent],["15","30"],"legacy totals");
- eq(c.ls.map(x=>x.button.textContent),["10","5","20","10"],"legacy buttons");
+ eq(c.ls.map(x=>x.button.textContent),["10","5","10","5"],"legacy buttons show only additional critical rolls");
  eq(c.ls.map(x=>x.classList["pf1-php-resolved"]),[true,true,true,true],"numeric style");
  const previous=writes;api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});eq(writes,previous,"unchanged values avoid DOM writes");
  api.previewCard(p,null,null);eq([c.a.textContent,c.c.textContent],["2","4"],"restored totals");
@@ -38,19 +38,19 @@ function makeCard(mult=2,legacy=true,grouped=false){
 {
  const c=makeCard(3,true);let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
  eq([c.a.textContent,c.c.textContent],["15","45"],"x3 totals");
- eq(c.ls.map(x=>x.button.textContent),["10","5","20","10","10","5"],"x3 row shares");
+ eq(c.ls.map(x=>x.button.textContent),["10","5","10","5","10","5"],"x3 additional critical rolls");
 }
 {
  const c=makeCard(2,true);
  c.attack.critParts.push({critRollIdx:0,terms:[{pctExpr:"10",hpType:"max"}],damageType:["slashing"]});
  c.ls.splice(2,0,label("max","crit",null));
  let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
- eq(c.ls.slice(2).map(x=>x.button.textContent),["10","20","10"],"critical-only and normal parts retain distinct multipliers");
+ eq(c.ls.slice(2).map(x=>x.button.textContent),["10","10","5"],"critical-only and normal parts show each additional roll");
  eq(c.c.textContent,"40","critical-only damage is included");
 }
 {
  const c=makeCard(2,true,true);let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
- eq(c.ls[2].button.textContent,"30","legacy grouped terms");
+ eq(c.ls[2].button.textContent,"15","legacy grouped terms show the extra roll");
 }
 {
  const c=makeCard(2,true);c.ls[3].dataset.phpLabelPct="11";let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
@@ -73,7 +73,7 @@ function makeCard(mult=2,legacy=true,grouped=false){
  const c=makeCard(2,true); c.actor.system.attributes.hp.max=107; c.actor.system.attributes.hp.value=53;
  let prepared=api.preparePreviewCard(c.message,c.root); api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
  eq([c.a.textContent,c.c.textContent],["15","31"],"each term rounds separately after critical multiplier");
- eq(c.ls.map(x=>x.button.textContent),["10","5","21","10"],"percentage buttons round individually");
+ eq(c.ls.map(x=>x.button.textContent),["10","5","10","5"],"percentage buttons round each displayed roll individually");
  c.actor.system.attributes.hp.max=5;c.actor.system.attributes.hp.value=5;
  api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
  eq([c.a.textContent,c.c.textContent],["2","2"],"minimum one per positive term");
@@ -83,6 +83,36 @@ function makeCard(mult=2,legacy=true,grouped=false){
  const c=makeCard(3,true); c.actor.system.attributes.hp.max=107; c.actor.system.attributes.hp.value=53;
  const prepared=api.preparePreviewCard(c.message,c.root);api.previewCard(prepared,c.actor,{hp:c.actor.system.attributes.hp});
  eq(c.c.textContent,"47","x3 damage rounds each term after the full multiplier");
- eq(c.ls.slice(2).map(x=>x.button.textContent),["21","10","10","5"],"individual critical rows round their displayed shares");
+ eq(c.ls.slice(2).map(x=>x.button.textContent),["10","5","10","5"],"individual critical rows show only additional shares");
+}
+{
+ const c=makeCard(2,false); // Cards from the previous version stored a doubled critical preview.
+ let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
+ eq([c.a.textContent,c.c.textContent],["15","30"],"critical header still includes normal plus the additional roll");
+ eq(c.ls.map(x=>x.button.textContent),["10","5","10","5"],"saved doubled critical metadata is corrected");
+}
+{
+ const c=makeCard(3,false);
+ let p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
+ eq(c.c.textContent,"45","x3 critical total remains unchanged");
+ eq(c.ls.slice(2).map(x=>x.button.textContent),["10","5","10","5"],"x3 critical rows match additional rolls");
+}
+{
+ const c=makeCard(3,false);
+ c.attack.normalParts[0].terms=[{pctExpr:"10",hpType:"max"}];
+ c.rolls.damage=[{total:10,options:{damageType:["slashing"]}},{total:1,options:{damageType:["slashing"],phpPhantomValue:1}}];
+ c.rolls.critDamage=Array.from({length:4},(_,i)=>i%2?{total:1,options:{damageType:["slashing"],phpPhantomValue:1}}:{total:10,options:{damageType:["slashing"]}});
+ c.ls.splice(0,c.ls.length,label("max","normal",1),label("max","crit",2),label("max","crit",1));
+ const before=JSON.stringify(c.message);const p=api.preparePreviewCard(c.message,c.root);
+ api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
+ eq([c.a.textContent,c.c.textContent],["20","60"],"mixed damage totals match application");
+ eq(c.ls.map(x=>x.button.textContent),["10","10","10"],"mixed critical rows show only extra rolls");
+ eq(JSON.stringify(c.message),before,"preview never mutates saved or applied damage");
+}
+{
+ const c=makeCard(2,false);c.message.flags["pf1-php"].phpData.critMult=1;
+ const p=api.preparePreviewCard(c.message,c.root);api.previewCard(p,c.actor,{hp:c.actor.system.attributes.hp});
+ eq([c.a.textContent,c.c.textContent],["15","15"],"x1 critical total remains unchanged");
+ eq(c.ls.slice(2).map(x=>x.button.textContent),["10","5"],"x1 critical buttons are not doubled");
 }
 console.log("PASS legacy critical rows, combined labels, x3, ambiguous fallback, no redundant writes, visible and detached cards");
