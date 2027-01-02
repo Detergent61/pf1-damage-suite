@@ -233,7 +233,7 @@ function getCachedPhpMatches(formula, { includeStoredTokens = true } = {}) {
 
 function buildParsedTermsResult(source, matches = getCachedPhpMatches(source)) {
   const terms = [];
-  if (!matches.length) return { terms, cleaned: source, phpOnly: false, placeholderValue: 0 };
+  if (!matches.length) return { terms, cleaned: source, remainder: source, phpOnly: false, placeholderValue: 0 };
 
   let cleaned = "";
   let cleanedZero = "";
@@ -263,6 +263,7 @@ function buildParsedTermsResult(source, matches = getCachedPhpMatches(source)) {
   return {
     terms,
     cleaned,
+    remainder: cleanedZero,
     phpOnly,
     placeholderValue: getPlaceholderContribution(cleaned, cleanedZero, matches.length),
   };
@@ -272,6 +273,7 @@ function cloneParsedTermsResult(result) {
   return {
     terms: cloneTerms(result?.terms ?? []),
     cleaned: result?.cleaned ?? "",
+    remainder: result?.remainder ?? "",
     phpOnly: result?.phpOnly === true,
     placeholderValue: Math.max(0, Number(result?.placeholderValue) || 0),
   };

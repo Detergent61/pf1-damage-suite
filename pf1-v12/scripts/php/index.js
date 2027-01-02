@@ -1,4 +1,5 @@
 import { LEGACY_MODULE_IDS, SUITE_MODULE_ID, exposeSuiteApi } from "../shared/module-ids.js";
+import { registerFormulaDisplay } from "./formula-display.js";
 import { registerEarlyPatches, registerHooks } from "./hooks.js";
 import { hasPhp, parseTerms, resolveTerms, simplifyPctExpr } from "./php-terms.js";
 
@@ -47,6 +48,7 @@ Hooks.once("init", () => {
   try {
     registerSettings();
     registerEarlyPatches();
+    registerFormulaDisplay();
     exposeSuiteApi("php", {
       featureId: FEATURE_ID,
       hasPhp,

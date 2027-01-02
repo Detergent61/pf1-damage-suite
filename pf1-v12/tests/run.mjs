@@ -1,5 +1,6 @@
 await import("./manifest.test.mjs");
 await import("./php/terms.test.mjs");
+await import("./php/formula-display.test.mjs");
 await import("./damage-suite-item-sheet.test.mjs");
 await import("./item-hints.test.mjs");
 await import("./flags.test.mjs");
