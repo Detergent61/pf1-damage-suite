@@ -6,7 +6,7 @@ Adds damage and healing formulas based on a target’s maximum, current, or miss
 
 ## Requirements
 
-- Pathfinder 1e 12.1 on Foundry VTT 14 for the current release.
+- Pathfinder 1e 12.1 or later in v12 (verified with 12.2) on Foundry VTT 14 for the current release.
 - [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper).
 - The PF1 v11 release also requires Nevela’s Automation Suite.
 

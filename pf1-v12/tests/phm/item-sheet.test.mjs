@@ -421,7 +421,6 @@ const editableItem = {
 
 await updateModifier(editableItem, "damage", "-15");
 assert.deepEqual(writes, [
-  ["unsetFlag", "pf1-phm", "modifiers"],
   [
     "setFlag",
     "pf1-phm",

@@ -20,7 +20,7 @@
         "type": "system",
         "compatibility": {
           "minimum": "12.1",
-          "verified": "12.1",
+          "verified": "12.2",
           "maximum": "12.999.999"
         }
       }

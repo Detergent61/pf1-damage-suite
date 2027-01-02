@@ -26,6 +26,7 @@ let modifierEvaluationCache = new WeakMap();
 let actorEvaluationRevisions = new WeakMap();
 let itemEvaluationRevisions = new WeakMap();
 let modifierCacheHooksRegistered = false;
+let evaluationCacheExpiring = false;
 
 export function toFiniteNumber(value) {
   const number = Number(value);
@@ -327,11 +328,23 @@ function getCachedModifierEvaluation(item, actor, key, formula) {
   return entry.value;
 }
 
+// Conditions, combat rounds and other modules change roll data without an actor
+// or item update. Share results within one calculation, then evaluate afresh.
+function expireEvaluationCache() {
+  if (evaluationCacheExpiring) return;
+  evaluationCacheExpiring = true;
+  queueMicrotask(() => {
+    evaluationCacheExpiring = false;
+    modifierEvaluationCache = new WeakMap();
+  });
+}
+
 function setCachedModifierEvaluation(item, actor, key, formula, value) {
   if (!isCacheableModifierFormula(formula)) return;
 
   const owner = getEvaluationCacheOwner(item, actor);
   if (!owner) return;
+  expireEvaluationCache();
 
   let cache = modifierEvaluationCache.get(owner);
   if (!cache) {

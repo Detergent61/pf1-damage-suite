@@ -2,6 +2,7 @@ await import("./manifest.test.mjs");
 await import("./php/terms.test.mjs");
 await import("./damage-suite-item-sheet.test.mjs");
 await import("./item-hints.test.mjs");
+await import("./flags.test.mjs");
 await import("./phm/modifiers.test.mjs");
 await import("./phm/roll-bonuses-integration.test.mjs");
 await import("./phm/healing-conditions.test.mjs");

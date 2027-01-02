@@ -292,6 +292,13 @@ export function resetItemRecordedDamage(item, options = {}) {
   return setItemRecordedDamage(item, 0, options);
 }
 
+/** Every client sees the deletion, so each one clears its own counters. */
+export function forgetItemRecords(item) {
+  for (const direction of [RECORD_INCOMING, RECORD_OUTGOING]) {
+    resetItemRecordedDamage(item, { broadcast: false, direction });
+  }
+}
+
 export function recordDamageForActor(actor, damageTaken, options = {}) {
   damageTaken = toRecordValue(damageTaken);
   if (damageTaken <= 0) return [];

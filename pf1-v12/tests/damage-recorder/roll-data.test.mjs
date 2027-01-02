@@ -352,6 +352,37 @@ run("actor rest hook resets rest-configured recorders", () => {
   assert.equal(rollDataValue(item), 0);
 });
 
+run("deleting a recorder removes its damage from the actor totals", () => {
+  clearAllRecords();
+  const actor = { uuid: "Actor.deletedRecorder", items: [] };
+  const recorder = (id) => ({
+    id,
+    actor,
+    documentName: "Item",
+    isActive: true,
+    getFlag: () => ({ enabled: true, outgoing: { enabled: true } }),
+  });
+  const totals = () => {
+    const rollData = {};
+    onCallbacks["pf1.rollData"]({ ...actor, documentName: "Actor" }, rollData);
+    const { incoming, outgoing } = rollData.damage.record;
+    return [incoming.total, outgoing.total];
+  };
+  const removed = recorder("removed");
+  actor.items.push(removed);
+  recordDamageForActor(actor, 25);
+  recordOutgoingDamageForTarget({ uuid: "Actor.target" }, 15, { sourceActor: actor });
+  assert.deepEqual(totals(), [25, 15]);
+
+  actor.items.pop();
+  onCallbacks.deleteItem(removed);
+  assert.deepEqual(totals(), [0, 0]);
+
+  actor.items.push(recorder("added"));
+  recordDamageForActor(actor, 10);
+  assert.deepEqual(totals(), [10, 0]);
+});
+
 function rollDataValue(item) {
   const rollData = {};
   onCallbacks["pf1.rollData"](item, rollData);

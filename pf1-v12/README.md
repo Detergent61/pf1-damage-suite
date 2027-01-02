@@ -44,7 +44,7 @@ Turn off debug logging after testing.
 
 PF1 decides which defenses apply. In 12.1 a resistance listed against miscellaneous force damage and a free-text Bleed vulnerability did not automatically modify the test hit. Use registered types and check the dialog when relying on custom defenses. NAS-specific absorption pools, grouped hits and temporary HP pool automation are outside this distribution. Other modules that set HP directly bypass the action and damage hooks.
 
-This version uses PF1 12.1's internal Apply Damage methods. Rerun the integration checks after a system update. In a test world check the item picker, percentage chat labels, full and half buttons, modifier previews, linked effects, player-owned turns and recorder synchronization between a GM and a player.
+This version uses PF1's internal Apply Damage methods, checked against PF1 12.2. Rerun the integration checks after a system update. In a test world check the item picker, percentage chat labels, full and half buttons, modifier previews, linked effects, player-owned turns and recorder synchronization between a GM and a player.
 
 ## Development
 

@@ -16,7 +16,15 @@ export function hasFlagData(document, scope, key) {
   return Object.prototype.hasOwnProperty.call(document?.flags?.[scope] ?? {}, key);
 }
 
+/** Foundry merges plain objects into stored flags, so omitted keys would survive. */
+export function replaceValue(value) {
+  const Replacement = globalThis.foundry?.data?.operators?.ForcedReplacement;
+  return Replacement && value && typeof value === "object" ? Replacement.create(value) : value;
+}
+
+/** Store the complete value of a flag, dropping any keys it no longer contains. */
 export async function setFlagData(document, scope, key, value, options = {}) {
+  value = replaceValue(value);
   if (document?.update) return document.update({ [`flags.${scope}.${key}`]: value }, options);
   return document?.setFlag?.(scope, key, value) ?? null;
 }

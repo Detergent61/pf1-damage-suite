@@ -9,7 +9,6 @@ const token = {
 	documentName: 'Token',
 	actor: sourceActor,
 };
-const hookCallbacks = new Map();
 let flagReads = 0;
 let uuidReads = 0;
 
@@ -20,11 +19,6 @@ globalThis.game = {
 	actors: new Map([
 		[sourceActor.id, sourceActor],
 	]),
-};
-globalThis.Hooks = {
-	on(name, callback) {
-		hookCallbacks.set(name, callback);
-	},
 };
 globalThis.foundry = {
 	utils: {
@@ -51,17 +45,13 @@ function itemSource(link) {
 	};
 }
 
-const cachedSource = itemSource({ uuid: sourceActor.uuid });
+const linkedSource = itemSource({ uuid: sourceActor.uuid });
 assert.equal(
-	resolveLinkedSourceActor(cachedSource),
+	resolveLinkedSourceActor(linkedSource),
 	sourceActor,
 );
-assert.equal(resolveLinkedSourceActor(cachedSource), sourceActor);
-assert.equal(flagReads, 1);
-assert.equal(uuidReads, 1);
-
-hookCallbacks.get('updateItem')(cachedSource.document);
-assert.equal(resolveLinkedSourceActor(cachedSource), sourceActor);
+assert.equal(resolveLinkedSourceActor(linkedSource), sourceActor);
+// Each tick resolves the link again, so a replaced token actor is never stale.
 assert.equal(flagReads, 2);
 assert.equal(uuidReads, 2);
 
@@ -75,22 +65,13 @@ assert.equal(
 );
 assert.equal(resolveLinkedSourceActor({ document: sourceActor }), null);
 const unlinkedSource = itemSource(null);
-const unlinkedFlagReads = flagReads;
 assert.equal(resolveLinkedSourceActor(unlinkedSource), null);
-assert.equal(resolveLinkedSourceActor(unlinkedSource), null);
-assert.equal(flagReads, unlinkedFlagReads + 1);
 
-hookCallbacks.get('deleteActor')();
-assert.equal(resolveLinkedSourceActor(cachedSource), sourceActor);
-assert.equal(flagReads, 6);
-
-hookCallbacks.get('updateToken')(token, { x: 1 });
-assert.equal(resolveLinkedSourceActor(cachedSource), sourceActor);
-assert.equal(flagReads, 6);
-
-hookCallbacks.get('updateToken')(token, { actorId: 'changed' });
-assert.equal(resolveLinkedSourceActor(cachedSource), sourceActor);
-assert.equal(flagReads, 7);
+// A synthetic token actor is never swapped for the world actor with its id.
+assert.equal(
+	resolveLinkedSourceActor(itemSource({ uuid: 'Scene.gone.Token.source', id: sourceActor.id })),
+	null,
+);
 
 game.modules.set('pf1-source-link', { active: false });
 assert.equal(

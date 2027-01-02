@@ -11,6 +11,7 @@ import { captureHealthState, getDamageTaken } from "./health.js";
 import {
   applyActorRecordedDamageRollData,
   applyItemRecordedDamageRollData,
+  forgetItemRecords,
   getActorRecordedDamageTotal,
   getActorRecordedOutgoingDamageTotal,
   getItemRecordedDamage,
@@ -213,10 +214,15 @@ function handleItemUpdate(item, changes) {
   invalidateItemCaches(item);
 }
 
+function handleItemDelete(item) {
+  forgetItemRecords(item);
+  invalidateItemCaches(item);
+}
+
 function registerCacheInvalidationHooks() {
   globalThis.Hooks?.on("createItem", invalidateItemCaches);
   globalThis.Hooks?.on("updateItem", handleItemUpdate);
-  globalThis.Hooks?.on("deleteItem", invalidateItemCaches);
+  globalThis.Hooks?.on("deleteItem", handleItemDelete);
 }
 
 globalThis.Hooks?.once("init", () => {

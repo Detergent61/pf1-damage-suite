@@ -626,6 +626,21 @@ run("indexes configured sources and caches deterministic formula results", () =>
   assert.equal(rollDataReads, 2);
 });
 
+{
+  // PF1 conditions are Active Effects: toggling one never updates the actor.
+  clearModifierSourceCache();
+  let prone = 0;
+  const source = item("Prone penalty", "feat", { damage: "@prone * 50" });
+  source.getRollData = () => ({ prone });
+  const targetActor = { documentName: "Actor", items: [source] };
+  source.actor = targetActor;
+  assert.equal(buildPreDefenseAdjustment(targetActor, 20).adjustedValue, 20);
+  await Promise.resolve();
+  prone = 1;
+  assert.equal(buildPreDefenseAdjustment(targetActor, 20).adjustedValue, 30);
+  console.log("PASS re-evaluates formulas after a condition changes without an actor update");
+}
+
 run("checks cached buff activity on every collection", () => {
   clearModifierSourceCache();
   const source = buff("Toggle", true, { damage: 50 });

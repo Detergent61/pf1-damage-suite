@@ -113,12 +113,11 @@ export async function updateModifier(item, key, rawValue) {
     Object.entries(modifiers).filter(([, value]) => !isZeroModifierFormula(value)),
   );
 
-  // Clear the object first so removed values and legacy keys cannot survive
-  // Foundry's recursive flag-object merge behavior.
-  await unsetFlagData(item, MODULE_ID, MODIFIER_FLAG);
-
+  // Replaces the whole object, so removed values and legacy keys do not survive.
   if (Object.keys(configured).length > 0) {
     await setFlagData(item, MODULE_ID, MODIFIER_FLAG, configured);
+  } else {
+    await unsetFlagData(item, MODULE_ID, MODIFIER_FLAG);
   }
 }
 
@@ -139,10 +138,10 @@ async function saveVisibleModifierSelection(
 
   // Clear unselected modifier values so hidden controls cannot keep applying
   // a mechanical effect that the picker no longer shows.
-  await unsetFlagData(item, MODULE_ID, MODIFIER_FLAG, updateOptions);
-
   if (Object.keys(configured).length > 0) {
     await setFlagData(item, MODULE_ID, MODIFIER_FLAG, configured, updateOptions);
+  } else {
+    await unsetFlagData(item, MODULE_ID, MODIFIER_FLAG, updateOptions);
   }
 }
 

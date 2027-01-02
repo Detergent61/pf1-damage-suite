@@ -1,6 +1,6 @@
 import { CFG } from './config.mjs';
 import { formatDamageTypes, normalizeBleedConfig, pruneBleedConfig, resolveBleedTypes } from './bleed-config.mjs';
-import { getFlagData } from '../../scripts/shared/flags.js';
+import { getFlagData, replaceValue } from '../../scripts/shared/flags.js';
 import {
 	getItemSheetUiSelection,
 	isItemSheetUiSelectionAuthoritative,
@@ -29,7 +29,7 @@ export function buildFlagUpdate(item, flag, value) {
   const changes = {};
   if (value) {
     enabled.add(flag);
-    changes[flag] = value;
+    changes[flag] = replaceValue(value);
   } else {
     enabled.delete(flag);
     changes["-=" + flag] = null;

@@ -1,4 +1,4 @@
-// Integration checks use the PF1 12.1 code installed by the developer.
+// Integration checks use the PF1 v12 code installed by the developer.
 // Only the browser, Foundry services, dice evaluator and document store are stubbed.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -63,8 +63,10 @@ class DamageRoll {
 }
 const ChatAttack = Function("return class ChatAttack {" +
   ["_createInlineRoll","_createInlineRolls","finalize"].map(s => method("components/chat-attack",s)).join("\n") + "}")();
+// PF1 12.2 moved the critical multiplier into its own method.
 const Action = Function("DamageRoll", "return class Action {" +
-  method("models/components/action", "async rollDamage") + "}")(DamageRoll);
+  ["async rollDamage", "getCritMult"].filter(s => source("models/components/action").includes("  " + s + "("))
+    .map(s => method("models/components/action", s)).join("\n") + "}")(DamageRoll);
 const damageTypes = new Collection(["fire", "slashing", "force", "untyped", "bleed", "nonlethal"].map((id,i) =>
   [id, { id, name: id, isEnergy: i === 0, isPhysical: i === 1, isUtility: i > 1,
     resist: true, category: ["energy", "physical"][i] ?? "misc" }]));
@@ -314,6 +316,20 @@ function mountDamageDialog(app) {
   console.log("PASS direct typed damage, temporary HP, nonlethal, half button");
 }
 {
+  // PF1's half button sends a halved value, the ratio and the full rolls.
+  const wait = Damage.wait;
+  let dialog;
+  Damage.wait = async options => { dialog = new Damage(options); return null; };
+  try {
+    for (const [value, full, def, expected] of [[10,21,{},10], [10,20,fire(5),5], [-10,21,{},-10]]) {
+      const a = actor(def);
+      await ActorPF.applyDamage(value, {...opts(a,full), dialog:true, ratio:0.5, element:{dataset:{ratio:"0.5"}}});
+      assert.equal(dialog._getTargetDamage(dialog.targets.get(a.uuid)), expected);
+    }
+  } finally { Damage.wait = wait; }
+  console.log("PASS half button halves once in the dialog");
+}
+{
   const a = actor(), sourceActor = actor();
   hp(a).value = 40;
   const item = buff(sourceActor, {outgoingHealing:100, outgoingTemporaryHp:100});
@@ -332,7 +348,7 @@ function mountDamageDialog(app) {
 async function card(formulas, mult = 2, type = "fire") {
   const part = formula => ({ formula, types: new Set([type]) });
   const action = Object.assign(new Action(), {
-    item: {system:{}}, hasDamage:true, damageSources:[], damage: {parts: formulas.map(part)},
+    item: {system:{}}, critRange:20, ability:{critMult:mult}, hasDamage:true, damageSources:[], damage: {parts: formulas.map(part)},
   });
   const data = {action:{ability:{critMult:mult}},item:{}};
   const attacks = [], template = Object.assign(new ChatAttack(), {damageRows: []});
